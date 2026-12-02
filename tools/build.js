@@ -1,6 +1,6 @@
 import {cp,mkdir} from 'node:fs/promises';
 await mkdir('dist',{recursive:true});
-for(const path of ['src/engine','public/fonts','tests/browser','tests/viewer','tests/fixtures']) await cp(path,`dist/${path}`,{recursive:true});
+for(const path of ['src/engine','public/fonts','tests/browser','tests/viewer','tests/studio','tests/fixtures']) await cp(path,`dist/${path}`,{recursive:true});
 await mkdir('dist/viewer/app',{recursive:true});
 await cp('src/engine','dist/viewer/engine',{recursive:true});
 await cp('public/fonts','dist/viewer/assets/fonts',{recursive:true});
@@ -11,3 +11,10 @@ for(const name of ['THIRD_PARTY_NOTICES.txt','THIRD_PARTY_LICENSES.txt'])await c
 await cp('src/viewer','dist/src/viewer',{recursive:true});
 console.log('Built: dist/tests/browser/index.html');
 console.log('Viewer: dist/viewer/index.html');
+await mkdir('dist/studio/app',{recursive:true});
+await cp('src/engine','dist/studio/engine',{recursive:true});
+await cp('public/fonts','dist/studio/assets/fonts',{recursive:true});
+await cp('src/studio/index.html','dist/studio/index.html');
+await cp('examples/demo/channel.json','dist/studio/demo.json');
+for(const name of ['main.js','project.js','editing.js','storage.js','dialogs.js','image.js','resources.js','unsaved.js','menus.js','toolbox.js','templates.js','studio.css'])await cp(`src/studio/${name}`,`dist/studio/app/${name}`);
+console.log('Studio: dist/studio/index.html');
