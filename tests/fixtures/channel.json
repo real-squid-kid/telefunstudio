@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "channel": {"id":"demo","title":"Демо","header":"teleFun","indexPage":"100","timeZone":"Europe/Moscow","showDate":true,"showClock":true,"revealHint":"?","defaultFastext":[{"label":"ГЛАВНАЯ","target":"@index"},{"label":"НАЗАД","target":"@prev"},{"label":"ДАЛЕЕ","target":"@next"},{"label":"СТРАНИЦА","target":"100"}]},
+  "broadcast":{"pagesPerSecond":4,"subpageSeconds":15,"errorProbability":0,"repairMinMs":1200,"repairMaxMs":3200,"night":{"enabled":true,"start":"23:00","end":"08:00","headerSuffix":" NITE"},"refresh":{"enabled":true,"seconds":60}},
+  "appearance":{"themeId":"default","fontId":"default","distortion":0},
+  "audio":{"enabled":false,"mode":"loop","tracks":[],"volume":0.4},
+  "showcase":{"items":[{"page":"100","subpage":"all","seconds":15}],"qr":{"enabled":false,"url":""}},
+  "variables":{},
+  "pages":{"100":{"title":"Главная","visibility":"public","nightMode":"normal","weight":1,"subpages":[{"id":"main","name":"Главная","elements":[{"type":"text","x":0,"y":1,"text":"АБВ ABC 012","fg":"w","bg":"k"}]}],"nightSubpages":[]}},
+  "assets":[]
+}

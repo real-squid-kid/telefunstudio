@@ -1,0 +1,6 @@
+Roboto Mono
+Copyright and license: see public/fonts/roboto-mono/OFL.txt.
+Source revision and SHA-256: public/fonts/roboto-mono/SOURCE.txt.
+The unmodified font is distributed under the SIL Open Font License 1.1.
+
+No third-party JavaScript dependencies are bundled at this stage.

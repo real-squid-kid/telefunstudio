@@ -1,0 +1,7 @@
+@font-face {
+  font-family: 'teleFun Roboto Mono';
+  src: url('./RobotoMono.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 100 700;
+  font-display: swap;
+}
