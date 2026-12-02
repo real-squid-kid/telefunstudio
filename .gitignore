@@ -13,6 +13,7 @@
 /reports/
 /plans/
 /notes/
+/public/fonts/teletext/*.ttf
 .github/copilot-instructions.md
 node_modules/
 dist/

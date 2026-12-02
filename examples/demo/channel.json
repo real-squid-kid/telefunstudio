@@ -1,0 +1,1014 @@
+{
+  "schemaVersion": 1,
+  "channel": {
+    "id": "demo",
+    "title": "teleFun Demo",
+    "header": "teleFun",
+    "indexPage": "100",
+    "timeZone": "Europe/Moscow",
+    "showDate": true,
+    "showClock": true,
+    "revealHint": "?",
+    "defaultFastext": [
+      {
+        "label": "ГЛАВНАЯ",
+        "target": "@index"
+      },
+      {
+        "label": "НАЗАД",
+        "target": "@prev"
+      },
+      {
+        "label": "ДАЛЕЕ",
+        "target": "@next"
+      },
+      {
+        "label": "СПРАВКА",
+        "target": "600"
+      }
+    ]
+  },
+  "broadcast": {
+    "pagesPerSecond": 4,
+    "subpageSeconds": 15,
+    "errorProbability": 0,
+    "repairMinMs": 1200,
+    "repairMaxMs": 3200,
+    "night": {
+      "enabled": true,
+      "start": "23:00",
+      "end": "08:00",
+      "headerSuffix": " NITE"
+    },
+    "refresh": {
+      "enabled": true,
+      "seconds": 60
+    }
+  },
+  "appearance": {
+    "themeId": "default",
+    "fontId": "teletext",
+    "distortion": 0
+  },
+  "audio": {
+    "enabled": false,
+    "mode": "loop",
+    "tracks": [],
+    "volume": 0.4
+  },
+  "showcase": {
+    "items": [
+      {
+        "page": "100",
+        "subpage": "all",
+        "seconds": 15
+      }
+    ],
+    "qr": {
+      "enabled": false,
+      "url": ""
+    }
+  },
+  "variables": {},
+  "pages": {
+    "100": {
+      "title": "Главная",
+      "visibility": "public",
+      "nightMode": "normal",
+      "weight": 1,
+      "subpages": [
+        {
+          "id": "main",
+          "name": "main",
+          "elements": [
+            {
+              "type": "text",
+              "x": 1,
+              "y": 1,
+              "text": "teleFun Demo",
+              "fg": "y",
+              "bg": "k",
+              "height": 2
+            },
+            {
+              "type": "text",
+              "x": 1,
+              "y": 4,
+              "text": "110  ПОДСТРАНИЦЫ",
+              "fg": "w",
+              "bg": "k"
+            },
+            {
+              "type": "text",
+              "x": 1,
+              "y": 5,
+              "text": "200  МОЗАИКА",
+              "fg": "w",
+              "bg": "k"
+            },
+            {
+              "type": "text",
+              "x": 1,
+              "y": 6,
+              "text": "600  УПРАВЛЕНИЕ",
+              "fg": "w",
+              "bg": "k"
+            },
+            {
+              "type": "text",
+              "x": 1,
+              "y": 7,
+              "text": "700  ДОПОЛНЕНИЕ НОЧЬЮ",
+              "fg": "w",
+              "bg": "k"
+            },
+            {
+              "type": "text",
+              "x": 1,
+              "y": 8,
+              "text": "710  ЗАМЕНА НОЧЬЮ",
+              "fg": "w",
+              "bg": "k"
+            },
+            {
+              "type": "text",
+              "x": 1,
+              "y": 9,
+              "text": "720  ТОЛЬКО НОЧЬЮ",
+              "fg": "w",
+              "bg": "k"
+            },
+            {
+              "type": "text",
+              "x": 1,
+              "y": 10,
+              "text": "730  ТОЛЬКО ДНЁМ",
+              "fg": "w",
+              "bg": "k"
+            }
+          ]
+        }
+      ],
+      "nightSubpages": []
+    },
+    "110": {
+      "title": "Подстраницы",
+      "visibility": "public",
+      "nightMode": "normal",
+      "weight": 1,
+      "subpages": [
+        {
+          "id": "first",
+          "name": "first",
+          "elements": [
+            {
+              "type": "text",
+              "x": 1,
+              "y": 1,
+              "text": "ПОДСТРАНИЦА 1",
+              "fg": "w",
+              "bg": "k"
+            },
+            {
+              "type": "text",
+              "x": 1,
+              "y": 3,
+              "text": "СКРЫТЫЙ ТЕКСТ",
+              "fg": "m",
+              "bg": "k",
+              "conceal": true
+            }
+          ]
+        },
+        {
+          "id": "second",
+          "name": "second",
+          "elements": [
+            {
+              "type": "text",
+              "x": 1,
+              "y": 1,
+              "text": "ПОДСТРАНИЦА 2",
+              "fg": "w",
+              "bg": "k"
+            },
+            {
+              "type": "text",
+              "x": 1,
+              "y": 3,
+              "text": "МИГАЮЩИЙ ТЕКСТ",
+              "fg": "c",
+              "bg": "k",
+              "flash": true
+            }
+          ]
+        }
+      ],
+      "nightSubpages": []
+    },
+    "200": {
+      "title": "Мозаика",
+      "visibility": "public",
+      "nightMode": "normal",
+      "weight": 1,
+      "subpages": [
+        {
+          "id": "main",
+          "name": "main",
+          "elements": [
+            {
+              "type": "mosaic",
+              "x": 0,
+              "y": 3,
+              "mask": 0,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 1,
+              "y": 3,
+              "mask": 1,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 2,
+              "y": 3,
+              "mask": 2,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 3,
+              "y": 3,
+              "mask": 3,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 4,
+              "y": 3,
+              "mask": 4,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 5,
+              "y": 3,
+              "mask": 5,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 6,
+              "y": 3,
+              "mask": 6,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 7,
+              "y": 3,
+              "mask": 7,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 8,
+              "y": 3,
+              "mask": 8,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 9,
+              "y": 3,
+              "mask": 9,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 10,
+              "y": 3,
+              "mask": 10,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 11,
+              "y": 3,
+              "mask": 11,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 12,
+              "y": 3,
+              "mask": 12,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 13,
+              "y": 3,
+              "mask": 13,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 14,
+              "y": 3,
+              "mask": 14,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 15,
+              "y": 3,
+              "mask": 15,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 16,
+              "y": 3,
+              "mask": 16,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 17,
+              "y": 3,
+              "mask": 17,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 18,
+              "y": 3,
+              "mask": 18,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 19,
+              "y": 3,
+              "mask": 19,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 20,
+              "y": 3,
+              "mask": 20,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 21,
+              "y": 3,
+              "mask": 21,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 22,
+              "y": 3,
+              "mask": 22,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 23,
+              "y": 3,
+              "mask": 23,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 24,
+              "y": 3,
+              "mask": 24,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 25,
+              "y": 3,
+              "mask": 25,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 26,
+              "y": 3,
+              "mask": 26,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 27,
+              "y": 3,
+              "mask": 27,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 28,
+              "y": 3,
+              "mask": 28,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 29,
+              "y": 3,
+              "mask": 29,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 30,
+              "y": 3,
+              "mask": 30,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 31,
+              "y": 3,
+              "mask": 31,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 0,
+              "y": 4,
+              "mask": 32,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 1,
+              "y": 4,
+              "mask": 33,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 2,
+              "y": 4,
+              "mask": 34,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 3,
+              "y": 4,
+              "mask": 35,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 4,
+              "y": 4,
+              "mask": 36,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 5,
+              "y": 4,
+              "mask": 37,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 6,
+              "y": 4,
+              "mask": 38,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 7,
+              "y": 4,
+              "mask": 39,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 8,
+              "y": 4,
+              "mask": 40,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 9,
+              "y": 4,
+              "mask": 41,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 10,
+              "y": 4,
+              "mask": 42,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 11,
+              "y": 4,
+              "mask": 43,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 12,
+              "y": 4,
+              "mask": 44,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 13,
+              "y": 4,
+              "mask": 45,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 14,
+              "y": 4,
+              "mask": 46,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 15,
+              "y": 4,
+              "mask": 47,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 16,
+              "y": 4,
+              "mask": 48,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 17,
+              "y": 4,
+              "mask": 49,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 18,
+              "y": 4,
+              "mask": 50,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 19,
+              "y": 4,
+              "mask": 51,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 20,
+              "y": 4,
+              "mask": 52,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 21,
+              "y": 4,
+              "mask": 53,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 22,
+              "y": 4,
+              "mask": 54,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 23,
+              "y": 4,
+              "mask": 55,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 24,
+              "y": 4,
+              "mask": 56,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 25,
+              "y": 4,
+              "mask": 57,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 26,
+              "y": 4,
+              "mask": 58,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 27,
+              "y": 4,
+              "mask": 59,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 28,
+              "y": 4,
+              "mask": 60,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 29,
+              "y": 4,
+              "mask": 61,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 30,
+              "y": 4,
+              "mask": 62,
+              "fg": "c",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 31,
+              "y": 4,
+              "mask": 63,
+              "fg": "c",
+              "bg": "k"
+            }
+          ]
+        }
+      ],
+      "nightSubpages": []
+    },
+    "600": {
+      "title": "Управление",
+      "visibility": "public",
+      "nightMode": "normal",
+      "weight": 1,
+      "subpages": [
+        {
+          "id": "main",
+          "name": "main",
+          "elements": [
+            {
+              "type": "text",
+              "x": 1,
+              "y": 1,
+              "text": "УПРАВЛЕНИЕ",
+              "fg": "w",
+              "bg": "k"
+            },
+            {
+              "type": "text",
+              "x": 1,
+              "y": 3,
+              "text": "ЦИФРЫ: НОМЕР СТРАНИЦЫ",
+              "fg": "w",
+              "bg": "k"
+            },
+            {
+              "type": "text",
+              "x": 1,
+              "y": 4,
+              "text": "P+/P-: СЛЕДУЮЩАЯ / ПРЕДЫДУЩАЯ",
+              "fg": "w",
+              "bg": "k"
+            },
+            {
+              "type": "text",
+              "x": 1,
+              "y": 5,
+              "text": "SUB+/SUB-: ПОДСТРАНИЦЫ",
+              "fg": "w",
+              "bg": "k"
+            },
+            {
+              "type": "text",
+              "x": 1,
+              "y": 6,
+              "text": "HOLD: УДЕРЖАНИЕ ПОДСТРАНИЦЫ",
+              "fg": "w",
+              "bg": "k"
+            },
+            {
+              "type": "text",
+              "x": 1,
+              "y": 7,
+              "text": "REVEAL: РАСКРЫТИЕ ТЕКСТА",
+              "fg": "w",
+              "bg": "k"
+            },
+            {
+              "type": "text",
+              "x": 1,
+              "y": 8,
+              "text": "SIZE: УВЕЛИЧЕНИЕ",
+              "fg": "w",
+              "bg": "k"
+            },
+            {
+              "type": "text",
+              "x": 1,
+              "y": 9,
+              "text": "TV: НАСТРОЕЧНАЯ ТАБЛИЦА",
+              "fg": "w",
+              "bg": "k"
+            },
+            {
+              "type": "text",
+              "x": 1,
+              "y": 10,
+              "text": "TEXT: ВОЗВРАТ К ТЕЛЕТЕКСТУ",
+              "fg": "w",
+              "bg": "k"
+            }
+          ]
+        }
+      ],
+      "nightSubpages": []
+    },
+    "700": {
+      "title": "Дополнение",
+      "visibility": "public",
+      "nightMode": "append",
+      "weight": 1,
+      "subpages": [
+        {
+          "id": "main",
+          "name": "main",
+          "elements": [
+            {
+              "type": "text",
+              "x": 1,
+              "y": 1,
+              "text": "ДНЕВНАЯ ПОДСТРАНИЦА",
+              "fg": "w",
+              "bg": "k"
+            }
+          ]
+        }
+      ],
+      "nightSubpages": [
+        {
+          "id": "night",
+          "name": "night",
+          "elements": [
+            {
+              "type": "text",
+              "x": 1,
+              "y": 1,
+              "text": "НОЧНАЯ ПОДСТРАНИЦА",
+              "fg": "w",
+              "bg": "k"
+            }
+          ]
+        }
+      ]
+    },
+    "710": {
+      "title": "Замена",
+      "visibility": "public",
+      "nightMode": "replace",
+      "weight": 1,
+      "subpages": [
+        {
+          "id": "main",
+          "name": "main",
+          "elements": [
+            {
+              "type": "text",
+              "x": 1,
+              "y": 1,
+              "text": "ДНЕВНАЯ РЕДАКЦИЯ",
+              "fg": "w",
+              "bg": "k"
+            }
+          ]
+        }
+      ],
+      "nightSubpages": [
+        {
+          "id": "night",
+          "name": "night",
+          "elements": [
+            {
+              "type": "text",
+              "x": 1,
+              "y": 1,
+              "text": "НОЧНАЯ РЕДАКЦИЯ",
+              "fg": "w",
+              "bg": "k"
+            }
+          ]
+        }
+      ]
+    },
+    "720": {
+      "title": "Ночь",
+      "visibility": "public",
+      "nightMode": "nightOnly",
+      "weight": 1,
+      "subpages": [],
+      "nightSubpages": [
+        {
+          "id": "night",
+          "name": "night",
+          "elements": [
+            {
+              "type": "text",
+              "x": 1,
+              "y": 1,
+              "text": "НОЧНАЯ СТРАНИЦА",
+              "fg": "w",
+              "bg": "k"
+            }
+          ]
+        }
+      ]
+    },
+    "730": {
+      "title": "День",
+      "visibility": "public",
+      "nightMode": "dayOnly",
+      "weight": 1,
+      "subpages": [
+        {
+          "id": "main",
+          "name": "main",
+          "elements": [
+            {
+              "type": "text",
+              "x": 1,
+              "y": 1,
+              "text": "ДНЕВНАЯ СТРАНИЦА",
+              "fg": "w",
+              "bg": "k"
+            }
+          ]
+        }
+      ],
+      "nightSubpages": []
+    },
+    "750": {
+      "title": "Вне оглавления",
+      "visibility": "unlisted",
+      "nightMode": "normal",
+      "weight": 1,
+      "subpages": [
+        {
+          "id": "main",
+          "name": "main",
+          "elements": [
+            {
+              "type": "text",
+              "x": 1,
+              "y": 1,
+              "text": "СТРАНИЦА ВНЕ ОГЛАВЛЕНИЯ",
+              "fg": "w",
+              "bg": "k"
+            }
+          ]
+        }
+      ],
+      "nightSubpages": []
+    },
+    "800": {
+      "title": "Прямой вызов",
+      "visibility": "secret",
+      "nightMode": "normal",
+      "weight": 1,
+      "subpages": [
+        {
+          "id": "main",
+          "name": "main",
+          "elements": [
+            {
+              "type": "text",
+              "x": 1,
+              "y": 1,
+              "text": "СТРАНИЦА ПРЯМОГО ВЫЗОВА",
+              "fg": "w",
+              "bg": "k"
+            }
+          ]
+        }
+      ],
+      "nightSubpages": []
+    }
+  },
+  "assets": [],
+  "specialModes": {
+    "diagnostics": false,
+    "endOfBroadcast": {
+      "enabled": false,
+      "seconds": 15,
+      "subpage": {
+        "id": "end",
+        "name": "end",
+        "elements": [
+          {
+            "type": "text",
+            "x": 1,
+            "y": 1,
+            "text": "ОКОНЧАНИЕ ЭФИРА",
+            "fg": "w",
+            "bg": "k"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -3,9 +3,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
-test('bundled Roboto Mono has the required Latin and Cyrillic glyphs', () => {
-  const b = readFileSync(new URL('../public/fonts/roboto-mono/RobotoMono.ttf', import.meta.url));
-  assert.equal(createHash('sha256').update(b).digest('hex'), '66a80e79d17e4c7cabd162e2916578a4cc08fd19eef6e2a643305eae9c567b2b');
+for (const [file, hash] of [
+  ['roboto-mono/RobotoMono.ttf','66a80e79d17e4c7cabd162e2916578a4cc08fd19eef6e2a643305eae9c567b2b'],
+  ['teletext/teletext_regular.ttf','cbf25b826308f60b8d3bbd8ff2edc17b1212c6667c6900b7265923ebfa88cf6e'],
+  ['teletext/teletext_doublesize.ttf','e2335d838e78f180adb640b52ef4e4c5d0b836708488e7633c75e6d1202ae7ef']
+]) test(`${file} has the required Latin and Cyrillic glyphs`, () => {
+  const b = readFileSync(new URL(`../public/fonts/${file}`, import.meta.url));
+  assert.equal(createHash('sha256').update(b).digest('hex'), hash);
   let cmap;
   for (let i = 0; i < b.readUInt16BE(4); i++) { const p = 12 + i * 16; if (b.toString('ascii', p, p + 4) === 'cmap') cmap = b.readUInt32BE(p + 8); }
   assert.ok(cmap);

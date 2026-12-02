@@ -13,9 +13,9 @@ const ink=(x,y,w,h)=>{const a=ctx.getImageData(x,y,w,h).data;let n=0;for(let i=0
 try {
 const [schema,valid,invalid]=await Promise.all(['../../src/engine/channel.schema.json','../fixtures/channel.json','../fixtures/invalid-overflow.json'].map(async path=>{const r=await fetch(path);if(!r.ok)throw Error(path);return r.json();}));
 run('Contract integration in built package',()=>{assert(validateChannel(valid,schema).errors.length===0,'valid fixture');assert(validateChannel(invalid,schema).errors.length>0,'overflow fixture');});
-await document.fonts.load('18px "teleFun Roboto Mono"');
+await Promise.all(['24px "teleFun Teletext"','48px "teleFun Teletext Double"'].map(font=>document.fonts.load(font)));
 run('G02: font metrics',()=>{
- assert(document.fonts.check('18px "teleFun Roboto Mono"'),'font load');ctx.font='18px "teleFun Roboto Mono"';
+ assert(document.fonts.check('24px "teleFun Teletext"'),'font load');assert(document.fonts.check('48px "teleFun Teletext Double"'),'double font load');ctx.font='24px "teleFun Teletext"';
  const width=ctx.measureText('M').width;
  for(const char of 'ABCDWim012ЁёЯя') assert(Math.abs(ctx.measureText(char).width-width)<0.02,`width ${char}`);
 });
@@ -40,9 +40,18 @@ run('G04: double height and fixed width',()=>{
  renderPage(ctx,[text(0,1,'Я',{height:2})]);
  assert(ink(0,24,20,24)>0&&ink(0,48,20,24)>0,'both rows');assert(ink(20,24,20,48)===0,'width');assert(ink(0,72,20,24)===0,'height');assert(ink(0,24,20,48)>normal,'scaled');
 });
+run('SIZE renders upper and lower text with the Double font',()=>{
+ const original=ctx.fillText, fonts=[];
+ ctx.fillText=function(...args){fonts.push(this.font);return original.apply(this,args);};
+ try{
+  renderPage(ctx,[text(0,1,'Я')],{size:1});assert(ink(0,46,20,47)>0,'upper glyph');
+  renderPage(ctx,[text(0,23,'Я')],{size:2});assert(ink(0,507,20,47)>0,'lower glyph');
+  assert(fonts.length===2 && fonts.every(font=>font.includes('teleFun Teletext Double')),'Double font selected');
+ }finally{ctx.fillText=original;}
+});
 run('G02: every base glyph has visible pixels',()=>{
  const points=[...Array.from({length:94},(_,i)=>i+33),...Array.from({length:64},(_,i)=>i+0x410),0x401,0x451];
- for(const cp of points){renderPage(ctx,[text(0,1,String.fromCodePoint(cp))]);assert(ink(0,24,20,24)>0,`glyph ${cp}`);assert(ink(20,24,20,24)===0,`cell overflow ${cp}`);}
+ for(const cp of points)for(const height of [1,2]){renderPage(ctx,[text(0,1,String.fromCodePoint(cp),{height})]);assert(ink(0,24,20,24*height)>0,`glyph ${cp} height ${height}`);assert(ink(20,24,20,24*height)===0,`cell overflow ${cp}`);}
 });
 run('G05: conceal/reveal/reset',()=>{const el=mosaic(0,1,63,'r','b',{conceal:true});renderPage(ctx,[el]);assert(pixel(5,28)==='0,0,255','hidden');renderPage(ctx,[el],{reveal:true});assert(pixel(5,28)==='255,0,0','reveal');renderPage(ctx,[el]);assert(pixel(5,28)==='0,0,255','reset');});
 run('G05: FLASH boundaries and reduced motion',()=>{const el=mosaic(0,1,63,'g','b',{flash:true});for(const [time,visible] of [[0,true],[999,true],[1000,false],[1499,false],[1500,true]]){renderPage(ctx,[el],{flashVisible:flashPhase(time)});assert(pixel(5,28)===(visible?'0,255,0':'0,0,255'),`phase ${time}`);}assert(flashPhase(1200,true),'reduced motion');});

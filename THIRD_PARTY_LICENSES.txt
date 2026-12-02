@@ -1,0 +1,11 @@
+Teletext fonts: teletext_regular.ttf and teletext_doublesize.ttf
+Source website: https://staroetv.su (source specified by the project owner).
+Supplied locally in docs/fonts.zip.
+Internal metadata credits Alistair Buxton; font version 1.0.
+No license or redistribution grant was included in the supplied archive.
+The source website attribution does not establish redistribution permission.
+The TTF files remain excluded from Git pending rights verification.
+
+Roboto Mono
+SIL Open Font License 1.1: public/fonts/roboto-mono/OFL.txt.
+Source revision and checksum: public/fonts/roboto-mono/SOURCE.txt.

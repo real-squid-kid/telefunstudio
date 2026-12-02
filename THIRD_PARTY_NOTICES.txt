@@ -4,3 +4,10 @@ Source revision and SHA-256: public/fonts/roboto-mono/SOURCE.txt.
 The unmodified font is distributed under the SIL Open Font License 1.1.
 
 No third-party JavaScript dependencies are bundled at this stage.
+
+Owner-supplied Teletext fonts (local use)
+Source website specified by the project owner: https://staroetv.su.
+See THIRD_PARTY_LICENSES.txt for license status.
+See public/fonts/teletext/SOURCE.txt for metadata and SHA-256 values.
+The supplied archive contains no license. Redistribution rights remain unverified;
+the TTF files are excluded from Git pending rights verification.

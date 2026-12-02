@@ -70,7 +70,7 @@ export function validateChannel(channel, schema) {
     ids.add(asset.id); paths.add(asset.path);
     if (/^(?:[a-z][a-z0-9+.-]*:|[\\/])/i.test(asset.path) || /[\\?#\x00-\x1f]/.test(asset.path) || asset.path.split('/').some(s => !s || s === '.' || s === '..' || /%/u.test(s))) errors.push(`Недопустимый путь ресурса: ${asset.path}`);
   }
-  const builtins = {font: ['default', 'roboto-mono'], theme: ['default']};
+  const builtins = {font: ['default', 'teletext', 'roboto-mono'], theme: ['default']};
   for (const [kind, id] of [['font', channel.appearance.fontId], ['theme', channel.appearance.themeId]]) if (!builtins[kind].includes(id) && !assets.some(a => a.id === id && a.kind === kind)) errors.push(`Неизвестный ресурс ${kind}: ${id}`);
   for (const id of channel.audio.tracks) if (!assets.some(a => a.id === id && a.kind === 'audio')) errors.push(`Неизвестный аудиоресурс: ${id}`);
   if (assets.reduce((n,a) => n + (a.bytes ?? 0), 0) > 104857600) warnings.push('Суммарный размер ресурсов превышает 100 МБ');
@@ -98,6 +98,7 @@ export function validateChannel(channel, schema) {
     }
   }
   if (channel.specialModes?.endOfBroadcast) errors.push(...validateElements(channel.specialModes.endOfBroadcast.subpage.elements));
+  if (channel.specialModes?.diagnosticSubpage) errors.push(...validateElements(channel.specialModes.diagnosticSubpage.elements));
   return { errors, warnings };
 }
 

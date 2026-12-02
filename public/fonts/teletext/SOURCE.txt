@@ -1,0 +1,11 @@
+Source: fonts.zip supplied by the project owner in the local docs directory.
+Source website: https://staroetv.su (specified by the project owner).
+Internal family names: teletext2 Medium and teletext4 Medium, version 1.0.
+Metadata credit: Created by Alistair Buxton with FontForge 2.0.
+No license text or redistribution grant was included in the archive or font metadata.
+These TTF files are used locally and excluded from Git pending rights verification.
+
+teletext_regular.ttf SHA-256:
+cbf25b826308f60b8d3bbd8ff2edc17b1212c6667c6900b7265923ebfa88cf6e
+teletext_doublesize.ttf SHA-256:
+e2335d838e78f180adb640b52ef4e4c5d0b836708488e7633c75e6d1202ae7ef

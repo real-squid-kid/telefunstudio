@@ -1,0 +1,34 @@
+import {mountViewer} from '../../viewer/app/main.js';
+import {ChannelLoader} from '../../viewer/engine/channel-loader.js';
+const root=document.querySelector('#test-viewer'), results=[];
+const assert=(ok,message)=>{if(!ok)throw Error(message);};
+const run=(name,fn)=>{try{fn();results.push(`PASS: ${name}`);}catch(e){results.push(`FAIL: ${name}: ${e.message}`);}};
+let mono=0,wall=Date.parse('2026-12-02T12:00:00+03:00');
+try{
+ const channel=await(await fetch('../../viewer/channel.json')).json();
+ await Promise.all(['24px "teleFun Teletext"','48px "teleFun Teletext Double"'].map(font=>document.fonts.load(font)));
+ const ui=mountViewer(root,channel,{now:()=>mono,wall:()=>wall,random:()=>0.5,animate:false});
+ const click=a=>root.querySelector(`button[data-action="${a}"]`).click();
+ const advance=ms=>{mono+=ms;wall+=ms;ui.draw();};
+ const request=n=>{for(const d of n)click(d);};
+ run('Initial index and physical controls',()=>{assert(root.dataset.page==='100','index');assert(root.querySelectorAll('button[data-action]').length===26,'buttons');});
+ run('Mouse digits, HOLD, SUB and REVEAL',()=>{request('110');advance(250);assert(root.dataset.page==='110','digits');click('reveal');assert(ui.receiver.reveal,'reveal');click('hold');advance(45000);assert(ui.receiver.subId==='first','hold');click('subNext');assert(ui.receiver.subId==='second','sub');assert(!ui.receiver.reveal,'reset');click('hold');});
+ run('Keyboard stays scoped to Viewer',()=>{root.focus();root.dispatchEvent(new KeyboardEvent('keydown',{key:'Home',bubbles:true,cancelable:true}));advance(5000);assert(root.dataset.page==='100','home');document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'v',bubbles:true}));assert(ui.receiver.mode==='text','outside');});
+ run('All four Fastext actions match labels',()=>{click('red');advance(5000);assert(root.dataset.page==='100','index');click('blue');advance(5000);assert(root.dataset.page==='600','faq');click('green');advance(5000);assert(root.dataset.page==='200','prev');click('yellow');advance(5000);assert(root.dataset.page==='600','next');});
+ run('TV/TEXT/power/SIZE and last page',()=>{click('tv');assert(root.dataset.mode==='tv','tv');click('text');assert(root.dataset.page==='600','text');click('power');assert(root.dataset.mode==='off','off');click('power');assert(root.dataset.mode==='text','on');click('size');assert(ui.receiver.size===1,'upper');click('size');assert(ui.receiver.size===2,'lower');click('size');assert(ui.receiver.size===0,'normal');});
+ run('SIZE covers first and last content rows without loss',()=>{const c=structuredClone(channel);c.pages['100'].subpages[0].elements=[{type:'mosaic',x:0,y:1,mask:63,fg:'r',bg:'k'},{type:'mosaic',x:39,y:23,mask:63,fg:'g',bg:'k'}];ui.replace(c);click('index');advance(5000);const ctx=root.querySelector('canvas').getContext('2d');const rgb=(x,y)=>[...ctx.getImageData(x,y,1,1).data].slice(0,3).join(',');click('size');assert(rgb(5,60)==='255,0,0','first row');click('size');assert(rgb(795,530)==='0,255,0','last row');click('size');ui.replace(channel);});
+ run('Indefinite search and late addition',()=>{request('555');advance(30000);assert(root.dataset.pending==='555','search');const updated=structuredClone(channel);updated.pages['555']=structuredClone(updated.pages['100']);ui.replace(updated);advance(5000);assert(root.dataset.page==='555'&&!root.dataset.pending,'resolved');});
+ run('Night-only search resolves on schedule transition',()=>{request('720');advance(30000);assert(root.dataset.pending==='720','day search');wall=Date.parse('2026-12-02T23:00:00+03:00');ui.draw();advance(5000);assert(root.dataset.page==='720','night');wall=Date.parse('2026-12-03T08:00:00+03:00');ui.draw();assert(root.dataset.pending==='720','unavailable again');});
+ run('Secret direct access and diagnostics sequence',()=>{request('800');assert(root.dataset.page==='800','secret');const c=structuredClone(channel);c.specialModes.diagnostics=true;ui.replace(c);for(const action of ['tv','red','green','blue','text'])click(action);assert(ui.receiver.special==='diagnostics','sequence');click('text');});
+ const schema=await(await fetch('../../viewer/engine/channel.schema.json')).json();
+ let refreshed=0;
+ const loader=new ChannelLoader({url:new URL('../../viewer/channel.json',location.href).href,schema,onChannel:c=>{ui.replace(c);refreshed++;}});
+ const loaded=await loader.poll(0,true);
+ run('Actual HTTP refresh from static subdirectory',()=>{assert(loaded&&refreshed===1,'load');assert(root.dataset.mode==='text','mode preserved');});
+ click('index');advance(5000);ui.draw();
+ const iframe=document.querySelector('iframe');
+ await new Promise((resolve,reject)=>{let tries=0;const timer=setInterval(()=>{if(iframe.contentDocument?.querySelector('[data-mode="text"]')){clearInterval(timer);resolve();}else if(++tries>100){clearInterval(timer);reject(Error('published Viewer did not start'));}},20);});
+ run('Independent Viewer boot and mobile layout',()=>{const doc=iframe.contentDocument;assert(doc.querySelector('[data-page="100"]'),'published index');assert(doc.documentElement.scrollWidth<=375,'no horizontal scroll');const tv=doc.querySelector('.television').getBoundingClientRect(),remote=doc.querySelector('.remote').getBoundingClientRect();assert(remote.top>=tv.bottom,'remote under TV');});
+ run('Application resources stay local',()=>{const external=performance.getEntriesByType('resource').filter(e=>new URL(e.name).origin!==location.origin);const injected=external.filter(e=>new URL(e.name).hostname==='me.kis.v2.scr.kaspersky-labs.com');const application=external.filter(e=>!injected.includes(e));assert(!application.length,application.map(e=>e.name).join(', '));if(injected.length){const note=document.createElement('p');note.textContent='Среда: обнаружена сетевая инъекция Kaspersky; она исключена из проверки ресурсов приложения.';note.style.color='white';document.body.append(note);}});
+}catch(e){results.push(`FAIL: Setup: ${e.message}`);}
+document.querySelector('#result').textContent=results.join('\n');document.documentElement.dataset.result=results.every(r=>r.startsWith('PASS:'))?'pass':'fail';

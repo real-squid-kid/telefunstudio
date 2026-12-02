@@ -5,16 +5,20 @@ import { fitVariable } from './composition.js';
 export function renderPage(ctx, elements, options = {}) {
   const errors = validateElements(elements);
   if (errors.length) throw new RangeError(errors.join('; '));
-  const { width = ctx.canvas.width, height = ctx.canvas.height, reveal = false, flashVisible = true, variables = {}, font = '"teleFun Roboto Mono", monospace', header = '', fastext = [] } = options;
+  const { width = ctx.canvas.width, height = ctx.canvas.height, reveal = false, flashVisible = true, variables = {}, font = '"teleFun Teletext", monospace', doubleFont = '"teleFun Teletext Double", monospace', fontScale = 1, size = 0, header = '', fastext = [] } = options;
+  if (![0, 1, 2].includes(size)) throw new RangeError('Неизвестный режим SIZE');
   if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) throw new RangeError('Размер экрана должен быть положительным');
   const screenWidth = Math.min(width, height * 4 / 3), screenHeight = screenWidth * 3 / 4;
   const left = (width - screenWidth) / 2, top = (height - screenHeight) / 2;
-  const cw = screenWidth / COLUMNS, ch = screenHeight / ROWS;
+  const cw = screenWidth / COLUMNS, baseCh = screenHeight / ROWS;
+  const zoom = size === 0 ? 1 : 25 / 13;
+  const ch = baseCh * zoom, offset = size === 2 ? 12 * ch : 0;
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   ctx.fillStyle = PALETTE.k;
   ctx.fillRect(0, 0, width, height);
   ctx.translate(left, top);
+  ctx.beginPath(); ctx.rect(0, 0, screenWidth, screenHeight); ctx.clip();
   const service = [];
   if (header) service.push({type: 'text', x: 0, y: 0, text: Array.from(header).slice(0, 40).join(''), fg: 'w', bg: 'k'});
   ['r', 'g', 'y', 'c'].forEach((fg, i) => {
@@ -23,7 +27,7 @@ export function renderPage(ctx, elements, options = {}) {
   });
   for (const element of [...service, ...elements]) {
     const count = elementWidth(element), h = (element.height ?? 1) * ch;
-    const x = element.x * cw, y = element.y * ch;
+    const x = element.x * cw, y = element.y * ch - offset;
     ctx.fillStyle = PALETTE[element.bg];
     ctx.fillRect(x, y, count * cw, h);
     if ((element.conceal && !reveal) || (element.flash && !flashVisible)) continue;
@@ -37,9 +41,12 @@ export function renderPage(ctx, elements, options = {}) {
       const value = element.type === 'text' ? element.text : fitVariable(variables[element.name] ?? '', count, element.align, element.fill).text;
       ctx.save();
       ctx.beginPath(); ctx.rect(x, y, count * cw, h); ctx.clip();
-      ctx.font = `400 ${ch * 0.75}px ${font}`; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+      const selectedDouble = size !== 0 ? '"teleFun Teletext Double", monospace' : doubleFont;
+      const separateDouble = ((element.height ?? 1) === 2 || size !== 0) && selectedDouble;
+      const fontHeight = separateDouble ? 2 : 1;
+      ctx.font = `400 ${baseCh * (size !== 0 ? 1 : fontScale) * fontHeight}px ${separateDouble ? selectedDouble : font}`; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
       Array.from(value).slice(0, count).forEach((character, i) => {
-        ctx.save(); ctx.translate(x + i * cw, y); ctx.scale(1, element.height ?? 1); ctx.fillText(character, cw / 2, ch / 2, cw); ctx.restore();
+        ctx.save(); ctx.translate(x + (i + 0.5) * cw, y + h / 2); ctx.scale(1, zoom * (element.height ?? 1) / fontHeight); ctx.fillText(character, 0, 0, cw); ctx.restore();
       });
       ctx.restore();
     }

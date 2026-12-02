@@ -1,0 +1,14 @@
+@font-face {
+  font-family: 'teleFun Teletext';
+  src: url('./teletext_regular.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: 'teleFun Teletext Double';
+  src: url('./teletext_doublesize.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+}

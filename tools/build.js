@@ -1,4 +1,13 @@
 import {cp,mkdir} from 'node:fs/promises';
 await mkdir('dist',{recursive:true});
-for(const path of ['src/engine','public/fonts','tests/browser','tests/fixtures']) await cp(path,`dist/${path}`,{recursive:true});
+for(const path of ['src/engine','public/fonts','tests/browser','tests/viewer','tests/fixtures']) await cp(path,`dist/${path}`,{recursive:true});
+await mkdir('dist/viewer/app',{recursive:true});
+await cp('src/engine','dist/viewer/engine',{recursive:true});
+await cp('public/fonts','dist/viewer/assets/fonts',{recursive:true});
+await cp('src/viewer/index.html','dist/viewer/index.html');
+for(const name of ['main.js','viewer.css'])await cp(`src/viewer/${name}`,`dist/viewer/app/${name}`);
+await cp('examples/demo/channel.json','dist/viewer/channel.json');
+for(const name of ['THIRD_PARTY_NOTICES.txt','THIRD_PARTY_LICENSES.txt'])await cp(name,`dist/viewer/${name}`);
+await cp('src/viewer','dist/src/viewer',{recursive:true});
 console.log('Built: dist/tests/browser/index.html');
+console.log('Viewer: dist/viewer/index.html');

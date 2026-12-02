@@ -469,6 +469,9 @@
             }
           },
           "additionalProperties": false
+        },
+        "diagnosticSubpage": {
+          "$ref": "#/$defs/subpage"
         }
       },
       "additionalProperties": false

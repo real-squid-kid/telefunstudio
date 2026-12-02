@@ -3,6 +3,6 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --test --test-isolation=none tests/*.test.js", "build": "node tools/build.js", "dev": "node tools/serve.js", "test:browser": "npm run build && node tools/browser-test.js" },
+  "scripts": { "test": "node --test --test-isolation=none tests/*.test.js", "build": "node tools/build.js", "dev": "node tools/serve.js", "test:browser": "npm run build && node tools/browser-test.js && node tools/browser-test.js viewer" },
   "engines": { "node": ">=22.8" }
 }
