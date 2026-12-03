@@ -6,6 +6,7 @@ import {VariableValues} from '../engine/variables.js';
 import {AssetUrls,loadChannelFont,channelFontOptions} from '../engine/assets.js';
 import {AudioPlayer} from '../engine/audio.js';
 import {applyDistortion} from '../engine/themes.js';
+import {bootLocalPlayer} from '../engine/local-player.js';
 
 const keys={ArrowUp:'next',ArrowDown:'prev',ArrowLeft:'subPrev',ArrowRight:'subNext',Home:'index',h:'hold',r:'reveal',s:'size',t:'text',v:'tv',p:'power',F1:'red',F2:'green',F3:'yellow',F4:'blue'};
 const labels={power:'Питание (P)',tv:'TV (V)',text:'TEXT (T)',index:'INDEX (Home)',hold:'HOLD (H)',reveal:'REVEAL (R)',size:'SIZE (S)',subPrev:'SUB− (←)',subNext:'SUB+ (→)',prev:'Страница − (↓)',next:'Страница + (↑)',red:'Красная (F1)',green:'Зелёная (F2)',yellow:'Жёлтая (F3)',blue:'Синяя (F4)'};
@@ -103,11 +104,12 @@ export function mountViewer(root,channel,options={}){
 }
 
 async function boot(root){
+  if(await bootLocalPlayer(root,mountViewer))return;
   root.textContent='Загрузка канала…';
   try{
     const schema=await (await fetch('./engine/channel.schema.json')).json();let viewer;
     const loader=new ChannelLoader({url:new URL('./channel.json',location.href).href,schema,onChannel:async channel=>{const urls=new AssetUrls();try{await loadChannelFont(channel,urls);}finally{urls.dispose();}if(viewer)viewer.replace(channel);else viewer=mountViewer(root,channel);},onSuccess:()=>{root.querySelector('.status').textContent='';},onError:message=>{const status=root.querySelector('.status');if(status)status.textContent=message;else root.textContent=message;}});
-    await Promise.all(['24px "teleFun Teletext"','48px "teleFun Teletext Double"','18px "teleFun Roboto Mono"'].map(font=>document.fonts.load(font)));await loader.poll(performance.now(),true);
+    await Promise.allSettled(['24px "teleFun Teletext"','48px "teleFun Teletext Double"','18px "teleFun Roboto Mono"'].map(font=>document.fonts.load(font)));await loader.poll(performance.now(),true);
     const timer=setInterval(()=>loader.poll(performance.now()),1000);window.addEventListener('pagehide',()=>clearInterval(timer),{once:true});
   }catch{root.textContent='Не удалось загрузить канал';}
 }

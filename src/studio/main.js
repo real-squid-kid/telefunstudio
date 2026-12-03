@@ -17,6 +17,8 @@ import {renderPage} from '../engine/renderer.js';
 import {composeHeader,resolveFastext,fitVariable} from '../engine/composition.js';
 import {VariableValues} from '../engine/variables.js';
 import {validateElements,elementWidth} from '../engine/geometry.js';
+import {runtimeChannel,exportPackage,loadExportComponents} from './export.js';
+import {importDialog,ttiDialog} from './interchange.js';
 
 const colours=['k','r','g','y','b','m','c','w'],colourNames=['Чёрный','Красный','Зелёный','Жёлтый','Синий','Пурпурный','Голубой','Белый'];
 const colourOptions=colours.map((c,i)=>[c,colourNames[i]]);
@@ -37,7 +39,7 @@ export function mountStudio(root,project,schema,{store,onDownload=download,confi
  const tools=createToolbox(root.querySelector('[data-ui=tools]'),()=>draw());
  for(const name of ['fg','bg'])for(const [value,label]of colourOptions){const option=document.createElement('option');option.value=value;option.textContent=label;$ (root,`[data-ui=${name}]`).append(option);}$ (root,'[data-ui=fg]').value='w';
  const menus={
-  'Файл':[['new','Новый…'],['demo','Открыть демо…'],['open','Открыть проект…'],['save','Сохранить'],['saveAs','Сохранить как…'],['duplicateProject','Дублировать проект…'],['resource','Добавить ресурс…'],['export','Выгрузить JSON…']],
+  'Файл':[['new','Новый…'],['demo','Открыть демо…'],['open','Открыть проект…'],['save','Сохранить'],['saveAs','Сохранить как…'],['duplicateProject','Дублировать проект…'],['resource','Добавить ресурс…'],['importPages','Импорт страниц…'],['export','Выгрузить JSON…'],['exportViewer','Выгрузить Viewer…'],['exportShowcase','Выгрузить Showcase…'],['exportTti','Выгрузить TTI…']],
   'Правка':[['undo','Отменить'],['redo','Повторить'],['cut','Вырезать'],['copy','Копировать'],['paste','Вставить'],['clear','Очистить выделение'],['align','Выровнять…']],
   'Страница':[['pageAdd','Добавить…'],['pageCopy','Дублировать…'],['renumber','Изменить номер…'],['pageDelete','Удалить…'],['pageSettings','Свойства…'],['subAdd','Добавить подстраницу…'],['subCopy','Копировать подстраницу'],['subSettings','Свойства подстраницы…'],['subMove','Переместить подстраницу…'],['subDelete','Удалить подстраницу…'],['index','Создать оглавление…']],
   'Графика':[['image','Импорт изображения…'],['templateInsert','Вставить шаблон…'],['templateGraphic','Сохранить рисунок…'],['templatePage','Сохранить страницу…'],['templateManage','Библиотека шаблонов…']],
@@ -96,6 +98,8 @@ export function mountStudio(root,project,schema,{store,onDownload=download,confi
  async function writeText(text){const added=textElements(text,rect.x,rect.y,attrs());mutateSub('Ввод текста',s=>{let rest=s.elements;for(const e of added)rest=erase(rest,{x:e.x,y:e.y,width:elementWidth(e),height:e.height??1});s.elements=rest;insertElements(s,added);});}
  async function run(command){
   message='';menubar.close();
+  if(command==='importPages'){const next=await importDialog(session.project,schema);if(next)mutate('Импорт страниц',p=>Object.assign(p,next));return;}
+  if(command==='exportTti'){await ttiDialog(number,page(),edition,onDownload);return;}
   if(command==='undo'||command==='redo'){session[command]();selected=-1;ensure();autosave();refresh();return;}
   if(command==='view'){preview=!preview;draw();return;}
   if(command==='appearance'||command==='themeEditor'||command==='audio'||command==='showcase'){const handler={appearance:appearanceDialog,themeEditor,audio:audioDialog,showcase:playlistDialog}[command];const next=await handler(session.project);if(next)mutate('Оформление и вещание',p=>Object.assign(p,next));return;}
@@ -112,7 +116,8 @@ export function mountStudio(root,project,schema,{store,onDownload=download,confi
    else if(result?.requested)note('Загрузка файла запрошена. Браузер не подтверждает её завершение; проект остаётся несохранённым.');
    refresh();return;
   }
-  if(command==='export'){const data=await formDialog('Выгрузить JSON',[field('name','Имя файла','channel.json',{required:true})],{message:'Выгружается канал для проигрывателя. Резервная копия и состояние сохранения проекта не изменяются.',submit:'Выгрузить'});if(!data)return;const result=await onDownload(session.exportChannel(),data.name);if(result?.saved)note('JSON сохранён.');else if(result?.requested)note('Загрузка JSON запрошена; результат не подтверждён браузером.');return;}
+  if(command==='export'){const data=await formDialog('Выгрузить JSON',[field('name','Имя файла','channel.json',{required:true})],{message:'Выгружается канал для проигрывателя. Резервная копия и состояние сохранения проекта не изменяются. Если используются новые или изменённые ресурсы, нужен полный ZIP.',submit:'Выгрузить'});if(!data)return;if(session.diagnostics.errors.length)throw Error(session.diagnostics.errors.join('\n'));const packet=await exportPackage(session.project,schema,'json');const result=await onDownload(packet.data,data.name);if(result?.saved)note('JSON сохранён.');else if(result?.requested)note('Загрузка JSON запрошена; результат не подтверждён браузером.');return;}
+  if(command==='exportViewer'||command==='exportShowcase'){const mode=command==='exportViewer'?'viewer':'showcase',data=await formDialog('Выгрузить '+mode,[field('name','Имя файла',mode+'.zip',{required:true})],{submit:'Подготовить'});if(!data)return;note('Подготовка архива…');const packet=await exportPackage(session.project,schema,mode);if(!await formDialog('Состав архива',[],{message:`${packet.data.length} байт\n${packet.files.join('\n')}\n${packet.warnings.join('\n')}`,submit:'Выгрузить'})){note('Выгрузка отменена.');return;}const result=await onDownload(packet.data,data.name,'application/zip');note(result?.saved?'Архив сохранён.':result?.requested?'Загрузка архива запрошена; результат не подтверждён браузером.':'Выгрузка отменена.');return;}
   if(command==='resource'){const data=await formDialog('Добавить локальный ресурс',[field('file','Файл',null,{type:'file',accept:'image/png,image/jpeg,image/webp,audio/mpeg,font/ttf',required:true})],{message:'Ресурс будет встроен в проект. Большие файлы увеличивают время сохранения.'});if(data?.file){const result=await embedResource(data.file);mutate('Добавление ресурса',p=>{p.channel.assets.push(result.asset);p.resources.push(result.resource);});}return;}
   if(command==='pageAdd'||command==='pageCopy'){const free=Array.from({length:800},(_,i)=>String(100+i)).find(n=>!current().pages[n]);const data=await formDialog(command==='pageAdd'?'Новая страница':'Копия страницы',[field('number','Номер',free??'',{required:true}),field('title','Название',command==='pageAdd'?'Страница':page().title,{required:true})]);if(!data)return;if(!/^[1-8][0-9]{2}$/.test(data.number)||current().pages[data.number])throw Error('Недопустимый или занятый номер');mutate('Добавление страницы',p=>{const target=command==='pageAdd'?newPage(data.title):structuredClone(page());target.title=data.title;for(const s of [...target.subpages,...target.nightSubpages])s.id=uid();p.channel.pages[data.number]=target;});number=data.number;subId=null;refresh();return;}
   if(command==='renumber'){const data=await formDialog('Номер страницы',[field('number','Новый номер',number,{required:true})],{message:'Структурированные ссылки будут обновлены. Номера внутри обычного текста останутся без изменения.'});if(data){const old=number;mutate('Изменение номера',p=>renamePage(p,old,data.number));number=data.number;refresh();}return;}
@@ -165,7 +170,8 @@ export function mountStudio(root,project,schema,{store,onDownload=download,confi
 async function boot(root){
  try{
   const [schema,demo]=await Promise.all(['./engine/channel.schema.json','./demo.json'].map(async path=>{const r=await fetch(path);if(!r.ok)throw Error('Компонент Studio недоступен');return r.json();}));
-  await Promise.all(['24px "teleFun Teletext"','48px "teleFun Teletext Double"','18px "teleFun Roboto Mono"'].map(font=>document.fonts.load(font)));
+  loadExportComponents().catch(()=>{});
+  await Promise.allSettled(['24px "teleFun Teletext"','48px "teleFun Teletext Double"','18px "teleFun Roboto Mono"'].map(font=>document.fonts.load(font)));
   let project=newProject(),store,savedState,initialFilename;try{store=await draftStore();const draft=decodeDraft(await store.read());if(draft&&await confirmDialog('Восстановить резервную копию последнего проекта из этого браузера?')){project=readProject(draft.project,schema);await verifyResources(project);savedState=draft.saved??null;initialFilename=draft.filename;}}catch{store=null;}
   const fontUrls=new AssetUrls(project.resources);try{await loadChannelFont(project.channel,fontUrls);}finally{fontUrls.dispose();}mountStudio(root,project,schema,{demo,store,savedState,initialFilename});
  }catch(error){root.textContent=`Не удалось запустить Studio: ${error.message}`;}

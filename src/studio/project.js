@@ -1,6 +1,7 @@
 import {validateSchema,validateChannel} from '../engine/validation.js';
 import {validateElements} from '../engine/geometry.js';
 import {composeHeader} from '../engine/composition.js';
+import {runtimeChannel} from './export.js';
 const clone=value=>structuredClone(value);
 export const uid=()=>globalThis.crypto.randomUUID();
 export function newProject({title='Новый канал',header='teleFun',timeZone='Europe/Moscow',indexPage='100'}={}){
@@ -29,7 +30,7 @@ export class ProjectSession{
  redo(){const entry=this.redoStack.pop();if(!entry)return;this.undoStack.push({label:entry.label,project:this.project});this.project=entry.project;}
  markSaved(snapshot=JSON.stringify(this.project)){this.saved=snapshot;}
  serialize(){return JSON.stringify(this.project,null,2);}
- exportChannel(){const result=this.diagnostics;if(result.errors.length)throw Error(result.errors.join('\n'));if(this.project.channel.assets.length)throw Error('Канал использует ресурсы: полный экспорт ресурсов будет доступен на этапе экспорта');return JSON.stringify(this.project.channel,null,2);}
+ exportChannel(){const result=this.diagnostics;if(result.errors.length)throw Error(result.errors.join('\n'));return JSON.stringify(runtimeChannel(this.project),null,2);}
 }
 function rewriteSlots(object,from,to){if(!object)return;for(const slot of object)if(slot?.target===from)slot.target=to;}
 export function renamePage(project,from,to){

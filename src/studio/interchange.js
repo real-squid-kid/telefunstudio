@@ -1,0 +1,10 @@
+import {formDialog} from './dialogs.js';
+import {migrateLegacy} from '../migration/legacy.js';
+import {importTti,exportTti} from '../migration/tti.js';
+import {renderPage} from '../engine/renderer.js';
+export async function importDialog(project,schema){const data=await formDialog('Импорт страниц',[{name:'format',label:'Формат',value:'legacy',options:[['legacy','teleFun 0.6 JSON'],['tti','MRG TTI']]},{name:'file',label:'Файл',type:'file',required:true,accept:'.json,.tti'}],{submit:'Прочитать'});if(!data)return null;let next,report;
+ if(data.format==='legacy'){const result=migrateLegacy(JSON.parse(await data.file.text()),schema);next=result.project;report=JSON.stringify(result.report,null,2);}
+ else{const result=importTti(new Uint8Array(await data.file.arrayBuffer()));next=structuredClone(project);Object.assign(next.channel.pages,result.pages);report=`Страницы: ${Object.keys(result.pages).join(', ')}\nСовпадающие номера будут заменены.\n${result.warnings.join('\n')}\n${result.metadata.join('\n')}`;}
+ const first=Object.values(next.channel.pages)[0]?.subpages[0];return await formDialog('Результат импорта',[],{message:report,submit:'Применить',extra:form=>{const canvas=document.createElement('canvas');canvas.width=800;canvas.height=600;canvas.setAttribute('aria-label','Предпросмотр импорта');form.append(canvas);if(first)renderPage(canvas.getContext('2d'),first.elements);}})?next:null;
+}
+export async function ttiDialog(number,page,edition,onDownload){let result;const data=await formDialog('Выгрузить TTI',[{name:'name',label:'Имя файла',value:`p${number}.tti`,required:true}],{message:'Экспорт выбранной редакции страницы. Несовместимые символы и недостаток ячеек для управляющих кодов блокируют экспорт.',submit:'Проверить',validate:()=>{result=exportTti(number,page,{edition});}});if(!data)return;const ok=await formDialog('Совместимость TTI',[],{message:result.warnings.join('\n'),submit:'Выгрузить'});if(ok)await onDownload(result.bytes,data.name,'application/octet-stream');}

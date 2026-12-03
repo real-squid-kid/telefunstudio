@@ -41,10 +41,10 @@ export function renderPage(ctx, elements, options = {}) {
       const value = element.type === 'text' ? element.text : fitVariable(variables[element.name] ?? '', count, element.align, element.fill).text;
       ctx.save();
       ctx.beginPath(); ctx.rect(x, y, count * cw, h); ctx.clip();
-      const selectedDouble = size !== 0 ? '"teleFun Teletext Double", monospace' : doubleFont;
+      const selectedDouble = doubleFont;
       const separateDouble = ((element.height ?? 1) === 2 || size !== 0) && selectedDouble;
       const fontHeight = separateDouble ? 2 : 1;
-      ctx.font = `400 ${baseCh * (size !== 0 ? 1 : fontScale) * fontHeight}px ${separateDouble ? selectedDouble : font}`; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+      ctx.font = `400 ${baseCh * fontScale * fontHeight}px ${separateDouble ? selectedDouble : font}`; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
       Array.from(value).slice(0, count).forEach((character, i) => {
         ctx.save(); ctx.translate(x + (i + 0.5) * cw, y + h / 2); ctx.scale(1, zoom * (element.height ?? 1) / fontHeight); ctx.fillText(character, 0, 0, cw); ctx.restore();
       });

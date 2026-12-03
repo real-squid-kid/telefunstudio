@@ -1,0 +1,7 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Script,createContext} from 'node:vm';
+import {createHash} from 'node:crypto';
+import {standaloneHtml} from '../src/studio/standalone.js';
+const bytes=s=>new TextEncoder().encode(s);
+test('standalone embeds safe data, fonts and a classic script with a valid CSP hash',async()=>{const files=new Map([['index.html',bytes('<meta http-equiv="Content-Security-Policy" content="old"><link rel="stylesheet" href="./assets/font.css"><script type="module" src="./app/main.js"></script>')],['assets/font.css',bytes('@font-face{font-family:Test;src:url("./font.ttf")}')],['assets/font.ttf',new Uint8Array([0,1,2,3])],['app/bundle.js',bytes('globalThis.booted=true;\r\n')]]),channel=JSON.parse('{"text":"</script><script>bad()</script>","__proto__":{"injected":true}}');const html=await standaloneHtml(files,channel,[],{schemaVersion:1}),scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];assert.equal(scripts.length,1);const script=scripts[0][1];assert.ok(html.includes('data:font/ttf;base64,AAECAw=='));assert.ok(!html.includes('type="module"'));assert.ok(!script.includes('\r'));assert.ok(html.includes('sha256-'+createHash('sha256').update(script).digest('base64')));const sandbox={};new Script(script).runInContext(createContext(sandbox));assert.equal(sandbox.booted,true);assert.equal(sandbox.__teleFunEmbedded.channel.text,channel.text);assert.equal(Object.hasOwn(sandbox.__teleFunEmbedded.channel,'__proto__'),true);assert.equal(sandbox.__teleFunEmbedded.channel.injected,undefined);});

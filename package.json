@@ -7,7 +7,7 @@
     "test": "node --test --test-isolation=none tests/*.test.js",
     "build": "node tools/build.js",
     "dev": "node tools/serve.js",
-    "test:browser": "npm run build && node tools/browser-test.js && node tools/browser-test.js viewer && node tools/browser-test.js studio && node tools/browser-test.js unload && node tools/browser-test.js stage4",
+    "test:browser": "npm run build && node tools/browser-test.js && node tools/browser-test.js viewer && node tools/browser-test.js studio && node tools/browser-test.js unload && node tools/browser-test.js stage4 && node tools/browser-test.js stage5 && node tools/browser-test.js local",
     "test:migration": "node tools/browser-test.js migration"
   },
   "engines": {

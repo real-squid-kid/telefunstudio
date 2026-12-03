@@ -15,7 +15,8 @@ export function decodeDraft(value){return typeof value==='string'?{project:value
 export async function download(text,name,type='application/json'){
  if(typeof globalThis.showSaveFilePicker==='function'){
   try{
-   const handle=await globalThis.showSaveFilePicker({suggestedName:name,types:[{description:'JSON',accept:{[type]:['.json']}}]});
+   const extension=type==='application/zip'?'.zip':type==='application/octet-stream'?'.tti':'.json';
+   const handle=await globalThis.showSaveFilePicker({suggestedName:name,types:[{description:extension.slice(1).toUpperCase(),accept:{[type]:[extension]}}]});
    const writable=await handle.createWritable();try{await writable.write(new Blob([text],{type}));await writable.close();}catch(error){await writable.abort?.();throw error;}
    return {saved:true,name:handle.name};
   }catch(error){if(error.name==='AbortError'||error.name==='NotAllowedError')return {saved:false};if(!['SecurityError','NotSupportedError'].includes(error.name))throw error;}

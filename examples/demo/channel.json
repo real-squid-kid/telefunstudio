@@ -47,7 +47,7 @@
   },
   "appearance": {
     "themeId": "default",
-    "fontId": "teletext",
+    "fontId": "roboto-mono",
     "distortion": 0
   },
   "audio": {
@@ -69,7 +69,14 @@
       "url": ""
     }
   },
-  "variables": {},
+  "variables": {
+    "demoCountdown": {
+      "type": "countdown",
+      "target": "2027-01-01T10:00:00+03:00",
+      "format": "days-hours-minutes",
+      "after": "ПРОГРАММА НАЧАЛАСЬ"
+    }
+  },
   "pages": {
     "100": {
       "title": "Главная",
@@ -200,6 +207,61 @@
               "fg": "c",
               "bg": "k",
               "flash": true
+            }
+          ]
+        }
+      ],
+      "nightSubpages": []
+    },
+    "150": {
+      "title": "Учебный прогноз",
+      "visibility": "public",
+      "nightMode": "normal",
+      "weight": 1,
+      "subpages": [
+        {
+          "id": "main",
+          "name": "main",
+          "elements": [
+            {
+              "type": "text",
+              "x": 1,
+              "y": 1,
+              "text": "ПРИМЕР ПРОГНОЗА",
+              "fg": "w",
+              "bg": "k"
+            },
+            {
+              "type": "text",
+              "x": 1,
+              "y": 3,
+              "text": "ПОНЕДЕЛЬНИК  +18 C",
+              "fg": "w",
+              "bg": "k"
+            },
+            {
+              "type": "text",
+              "x": 1,
+              "y": 4,
+              "text": "ВТОРНИК      +20 C",
+              "fg": "w",
+              "bg": "k"
+            },
+            {
+              "type": "text",
+              "x": 1,
+              "y": 6,
+              "text": "УЧЕБНЫЕ ДАННЫЕ",
+              "fg": "w",
+              "bg": "k"
+            },
+            {
+              "type": "mosaic",
+              "x": 30,
+              "y": 3,
+              "mask": 63,
+              "fg": "y",
+              "bg": "k"
             }
           ]
         }
@@ -727,6 +789,159 @@
               "mask": 63,
               "fg": "c",
               "bg": "k"
+            }
+          ]
+        }
+      ],
+      "nightSubpages": []
+    },
+    "300": {
+      "title": "Расписание",
+      "visibility": "public",
+      "nightMode": "normal",
+      "weight": 1,
+      "subpages": [
+        {
+          "id": "main",
+          "name": "main",
+          "elements": [
+            {
+              "type": "text",
+              "x": 1,
+              "y": 1,
+              "text": "УЧЕБНОЕ РАСПИСАНИЕ",
+              "fg": "w",
+              "bg": "k"
+            },
+            {
+              "type": "text",
+              "x": 1,
+              "y": 3,
+              "text": "10:00  НАЧАЛО ПРОГРАММЫ",
+              "fg": "w",
+              "bg": "k"
+            },
+            {
+              "type": "text",
+              "x": 1,
+              "y": 4,
+              "text": "12:00  ПЕРЕРЫВ",
+              "fg": "w",
+              "bg": "k"
+            },
+            {
+              "type": "text",
+              "x": 1,
+              "y": 6,
+              "text": "ДО НАЧАЛА:",
+              "fg": "w",
+              "bg": "k"
+            },
+            {
+              "type": "variable",
+              "x": 1,
+              "y": 7,
+              "width": 30,
+              "name": "demoCountdown",
+              "fg": "w",
+              "bg": "k"
+            }
+          ]
+        }
+      ],
+      "nightSubpages": []
+    },
+    "400": {
+      "title": "Алфавиты",
+      "visibility": "public",
+      "nightMode": "normal",
+      "weight": 1,
+      "subpages": [
+        {
+          "id": "main",
+          "name": "main",
+          "elements": [
+            {
+              "type": "text",
+              "x": 1,
+              "y": 1,
+              "text": "КИРИЛЛИЦА И ЛАТИНИЦА",
+              "fg": "w",
+              "bg": "k"
+            },
+            {
+              "type": "text",
+              "x": 1,
+              "y": 3,
+              "text": "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ",
+              "fg": "w",
+              "bg": "k"
+            },
+            {
+              "type": "text",
+              "x": 1,
+              "y": 4,
+              "text": "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+              "fg": "w",
+              "bg": "k"
+            },
+            {
+              "type": "text",
+              "x": 1,
+              "y": 5,
+              "text": "abcdefghijklmnopqrstuvwxyz",
+              "fg": "w",
+              "bg": "k"
+            },
+            {
+              "type": "text",
+              "x": 1,
+              "y": 6,
+              "text": "0123456789 .,:;!?+-=()",
+              "fg": "w",
+              "bg": "k"
+            }
+          ]
+        }
+      ],
+      "nightSubpages": []
+    },
+    "500": {
+      "title": "Атрибуты",
+      "visibility": "public",
+      "nightMode": "normal",
+      "weight": 1,
+      "subpages": [
+        {
+          "id": "main",
+          "name": "main",
+          "elements": [
+            {
+              "type": "text",
+              "x": 1,
+              "y": 1,
+              "text": "ДВОЙНАЯ ВЫСОТА",
+              "fg": "w",
+              "bg": "k",
+              "height": 2
+            },
+            {
+              "type": "text",
+              "x": 1,
+              "y": 4,
+              "text": "СКРЫТЫЙ ТЕКСТ",
+              "fg": "g",
+              "bg": "k",
+              "conceal": true
+            },
+            {
+              "type": "text",
+              "x": 1,
+              "y": 6,
+              "text": "МИГАЮЩИЙ ТЕКСТ",
+              "fg": "y",
+              "bg": "k",
+              "flash": true
             }
           ]
         }
