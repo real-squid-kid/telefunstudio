@@ -8,10 +8,6 @@ Copyright Project Nayuki. License and pinned source information:
 engine/vendor/NAYUKI-LICENSE.txt and engine/vendor/SOURCE.txt in player packages;
 src/engine/vendor/ in the source repository.
 
-jsQR (test-only, Apache License 2.0)
-Pinned source and license: tests/vendor/SOURCE.txt and jsQR-LICENSE.txt.
-Not included in production player packages.
-
 Owner-supplied Teletext fonts (local use)
 Source website specified by the project owner: https://staroetv.su.
 See THIRD_PARTY_LICENSES.txt for license status.

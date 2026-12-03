@@ -13,6 +13,3 @@ Source revision and checksum: public/fonts/roboto-mono/SOURCE.txt.
 Nayuki QR Code generator v1.5.0
 MIT License; copyright Project Nayuki.
 See src/engine/vendor/NAYUKI-LICENSE.txt and SOURCE.txt.
-
-jsQR, test-only decoder
-Apache License 2.0; see tests/vendor/jsQR-LICENSE.txt and SOURCE.txt.

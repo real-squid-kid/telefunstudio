@@ -558,6 +558,10 @@
             "properties": {
               "enabled": {
                 "const": false
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 10
               }
             },
             "additionalProperties": false

@@ -1,13 +1,14 @@
 import {cp,mkdir,readdir,readFile,writeFile,rm} from 'node:fs/promises';
 import {resolve,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {existsSync} from 'node:fs';
 import {bundlePlayer} from './bundle-player.js';
 import {standaloneHtml} from '../src/studio/standalone.js';
 const release=process.argv.includes('--release'),output=release?'release/staging':'dist';
 if(release){const workspace=dirname(dirname(fileURLToPath(import.meta.url))),target=resolve(output);if(target!==resolve(workspace,'release','staging')||dirname(target)!==resolve(workspace,'release'))throw Error('Release output must stay inside workspace/release/staging');await rm(target,{recursive:true,force:true});}
 async function copyFonts(destination){await cp('public/fonts',destination,{recursive:true,filter:path=>!release||!/[\\/]teletext[\\/].+\.ttf$/i.test(path)});if(release)await writeFile(destination+'/teletext/font.css','/* Owner-supplied fonts are excluded from the public package. */\n');}
 await mkdir(`${output}`,{recursive:true});
-for(const path of (release?['src/engine']:['src/engine','public/fonts','tests/browser','tests/viewer','tests/studio','tests/stage4','tests/stage5','tests/vendor','tests/fixtures'])){if(path==='public/fonts')await copyFonts(`${output}/${path}`);else await cp(path,`${output}/${path}`,{recursive:true});}
+for(const path of (release?['src/engine']:['src/engine','public/fonts','tests/browser','tests/viewer','tests/studio','tests/stage4','tests/stage5','tests/vendor','tests/fixtures'])){if(path.startsWith('tests/')&&!existsSync(path))continue;if(path==='public/fonts')await copyFonts(`${output}/${path}`);else await cp(path,`${output}/${path}`,{recursive:true});}
 await mkdir(`${output}/viewer/app`,{recursive:true});
 await cp('src/engine',`${output}/viewer/engine`,{recursive:true});
 await copyFonts(`${output}/viewer/assets/fonts`);
@@ -16,15 +17,16 @@ for(const name of ['main.js','viewer.css'])await cp(`src/viewer/${name}`,`${outp
 await cp('examples/demo/channel.json',`${output}/viewer/channel.json`);
 for(const name of ['LICENSE','THIRD_PARTY_NOTICES.txt','THIRD_PARTY_LICENSES.txt'])await cp(name,`${output}/viewer/${name}`);
 await cp('src/viewer',`${output}/src/viewer`,{recursive:true});
-if(!release)console.log(`${output}/tests/browser/index.html`);
+if(!release&&existsSync('tests/browser'))console.log(`${output}/tests/browser/index.html`);
 console.log(`Viewer: ${output}/viewer/index.html`);
 await mkdir(`${output}/studio/app`,{recursive:true});
+await rm(`${output}/studio/app/special-dialog.js`,{force:true});
 await cp('src/engine',`${output}/studio/engine`,{recursive:true});
 await copyFonts(`${output}/studio/assets/fonts`);
 await cp('src/studio/index.html',`${output}/studio/index.html`);
 await cp('examples/demo/channel.json',`${output}/studio/demo.json`);
 await cp('public/help',`${output}/studio/help`,{recursive:true});
-for(const name of ['main.js','project.js','editing.js','storage.js','dialogs.js','image.js','resources.js','unsaved.js','menus.js','toolbox.js','settings4.js','variables-dialog.js','theme-editor.js','preview.js','templates.js','studio.css','export.js','zip.js','interchange.js','standalone.js','export-worker.js','export-client.js','special-dialog.js'])await cp(`src/studio/${name}`,`${output}/studio/app/${name}`);
+for(const name of ['main.js','project.js','editing.js','storage.js','dialogs.js','image.js','resources.js','unsaved.js','menus.js','toolbox.js','palette.js','element-panel.js','fastext-panel.js','settings4.js','variables-dialog.js','theme-editor.js','preview.js','templates.js','studio.css','export.js','zip.js','interchange.js','standalone.js','export-worker.js','export-client.js'])await cp(`src/studio/${name}`,`${output}/studio/app/${name}`);
 await mkdir(`${output}/studio/migration`,{recursive:true});
 for(const name of ['legacy.js','tti.js'])await writeFile(`${output}/studio/migration/`+name,(await readFile('src/migration/'+name,'utf8')).replaceAll('../studio/','../app/'));
 console.log(`Studio: ${output}/studio/index.html`);

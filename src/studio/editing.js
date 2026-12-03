@@ -15,10 +15,10 @@ export function textElements(text,x,y,attributes={}){
 }
 export function line(x0,y0,x1,y1){const points=[],dx=Math.abs(x1-x0),sx=x0<x1?1:-1,dy=-Math.abs(y1-y0),sy=y0<y1?1:-1;let err=dx+dy;while(true){points.push([x0,y0]);if(x0===x1&&y0===y1)break;const e=2*err;if(e>=dy){err+=dy;x0+=sx;}if(e<=dx){err+=dx;y0+=sy;}}return points;}
 export function rectangle(x0,y0,x1,y1){const l=Math.min(x0,x1),r=Math.max(x0,x1),t=Math.min(y0,y1),b=Math.max(y0,y1);return [...line(l,t,r,t),...line(r,t,r,b),...line(r,b,l,b),...line(l,b,l,t)];}
-export function paint(elements,points,{fg='w',bg='k',separated=false,erase:falseErase=false}={}){
+export function paint(elements,points,{fg='w',bg='k',separated=false,height=1,flash=false,conceal=false,erase:falseErase=false}={}){
  const next=structuredClone(elements);
  for(const [mx,my] of points){if(mx<0||mx>=80||my<0||my>=69)throw Error('Рисунок выходит за границы');const x=Math.floor(mx/2),y=1+Math.floor(my/3),bit=1<<((my%3)*2+mx%2);let cell=next.find(e=>e.type==='mosaic'&&e.x===x&&e.y===y);
-  if(!cell){if(falseErase)continue;cell={type:'mosaic',x,y,mask:0,fg,bg,separated};next.push(cell);}cell.mask=falseErase?cell.mask&~bit:cell.mask|bit;cell.fg=fg;cell.bg=bg;cell.separated=separated;
+  if(!cell){if(falseErase)continue;cell={type:'mosaic',x,y,mask:0,fg,bg,separated};next.push(cell);}cell.mask=falseErase?cell.mask&~bit:cell.mask|bit;Object.assign(cell,{fg,bg,separated,height,flash,conceal});
  }
  return next;
 }

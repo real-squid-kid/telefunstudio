@@ -41,5 +41,6 @@ export function renamePage(project,from,to){
  for(const p of Object.values(c.pages)){rewriteSlots(p.fastext,from,to);for(const s of [...p.subpages,...p.nightSubpages])rewriteSlots(s.fastext,from,to);}
  for(const item of c.showcase.items)if(item.page===from)item.page=to;
  for(const t of project.templates)rewriteSlots(t.fastext,from,to);
+ if(project.fastextDrafts){const drafts={};for(const [key,value]of Object.entries(project.fastextDrafts)){const parts=key.split('/');if(parts[0]!=='channel'&&parts[1]===from)parts[1]=to;drafts[parts.join('/')]=value;}project.fastextDrafts=drafts;}
 }
 export function insertElements(subpage,elements){const next=[...subpage.elements,...clone(elements)];const errors=validateElements(next);if(errors.length)throw Error(errors.join('\n'));subpage.elements=next;}

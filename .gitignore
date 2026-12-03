@@ -18,15 +18,29 @@
 node_modules/
 dist/
 /release/
+/server/
 **/tests/
 coverage/
 playwright-report/
 test-results/
+# Tests and test-only tools remain local.
 /tools/browser-test.js
 /tools/prepare-export-tests.js
 /tools/release-test.py
 /tools/test-requirements.txt
 /tools/soak.js
+__pycache__/
+*.pyc
+.venv/
+venv/
+# Only the pinned Google Fonts file belongs in the public repository.
+*.[tT][tT][fF]
+*.[oO][tT][fF]
+*.[tT][tT][cC]
+*.[wW][oO][fF][fF]
+*.[wW][oO][fF][fF]2
+*.[eE][oO][tT]
+!/public/fonts/roboto-mono/RobotoMono.ttf
 .env
 .env.*
 *.log
