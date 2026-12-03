@@ -2,10 +2,11 @@ import {validateSchema,validateChannel} from '../engine/validation.js';
 import {validateElements} from '../engine/geometry.js';
 import {composeHeader} from '../engine/composition.js';
 import {runtimeChannel} from './export.js';
+import {hasTeletextFonts} from '../engine/assets.js';
 const clone=value=>structuredClone(value);
 export const uid=()=>globalThis.crypto.randomUUID();
-export function newProject({title='Новый канал',header='teleFun',timeZone='Europe/Moscow',indexPage='100'}={}){
- return {projectVersion:1,templates:[],resources:[],channel:{schemaVersion:1,channel:{id:uid(),title,header,indexPage,timeZone,showDate:true,showClock:true,revealHint:'?',defaultFastext:[{label:'ГЛАВНАЯ',target:'@index'},{label:'НАЗАД',target:'@prev'},{label:'ДАЛЕЕ',target:'@next'},{label:'РУБРИКИ',target:'@index'}]},broadcast:{pagesPerSecond:4,subpageSeconds:15,errorProbability:0,repairMinMs:1200,repairMaxMs:3200,night:{enabled:false,start:'23:00',end:'08:00',headerSuffix:' NITE'},refresh:{enabled:true,seconds:60}},appearance:{themeId:'default',fontId:'teletext',distortion:0},audio:{enabled:false,mode:'loop',tracks:[],volume:0.4},showcase:{items:[{page:indexPage,subpage:'all',seconds:15}],qr:{enabled:false,url:''}},variables:{},pages:{[indexPage]:newPage('Главная')},assets:[]}};
+export function newProject({title='Новый канал',header='teleFun',timeZone='Europe/Moscow',indexPage='100',fontId=hasTeletextFonts()?'teletext':'roboto-mono'}={}){
+ return {projectVersion:1,templates:[],resources:[],channel:{schemaVersion:1,channel:{id:uid(),title,header,indexPage,timeZone,showDate:true,showClock:true,revealHint:'?',defaultFastext:[{label:'ГЛАВНАЯ',target:'@index'},{label:'НАЗАД',target:'@prev'},{label:'ДАЛЕЕ',target:'@next'},{label:'РУБРИКИ',target:'@index'}]},broadcast:{pagesPerSecond:4,subpageSeconds:15,errorProbability:0,repairMinMs:1200,repairMaxMs:3200,night:{enabled:false,start:'23:00',end:'08:00',headerSuffix:' NITE'},refresh:{enabled:true,seconds:60}},appearance:{themeId:'default',fontId,distortion:0},audio:{enabled:false,mode:'loop',tracks:[],volume:0.4},showcase:{items:[{page:indexPage,subpage:'all',seconds:15}],qr:{enabled:false,url:''}},variables:{},pages:{[indexPage]:newPage('Главная')},assets:[]}};
 }
 export function newPage(title='Страница'){return {title,visibility:'public',nightMode:'normal',weight:1,subpages:[{id:uid(),name:'Основная',elements:[]}],nightSubpages:[]};}
 export function readProject(text,schema){

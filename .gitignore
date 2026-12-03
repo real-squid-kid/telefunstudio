@@ -17,9 +17,16 @@
 .github/copilot-instructions.md
 node_modules/
 dist/
+/release/
+**/tests/
 coverage/
 playwright-report/
 test-results/
+/tools/browser-test.js
+/tools/prepare-export-tests.js
+/tools/release-test.py
+/tools/test-requirements.txt
+/tools/soak.js
 .env
 .env.*
 *.log
