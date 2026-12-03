@@ -21,7 +21,7 @@ export class ChannelLoader {
         const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(x=>x.toString(16).padStart(2,'0')).join('');
         if(hash!==asset.sha256.toLowerCase())throw Error(`Контрольная сумма: ${asset.path}`);
       }
-      if(JSON.stringify(this.last)!==JSON.stringify(result.channel)){this.onChannel(result.channel);this.last=result.channel;}
+      if(JSON.stringify(this.last)!==JSON.stringify(result.channel)){await this.onChannel(result.channel);this.last=result.channel;}
       this.onSuccess();
       return true;
     }catch(error){this.onError(error.message);return false;}

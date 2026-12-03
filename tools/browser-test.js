@@ -1,13 +1,15 @@
 import {spawn} from 'node:child_process';
-import {mkdir,mkdtemp,writeFile,readdir,readFile} from 'node:fs/promises';
+import {mkdir,mkdtemp,writeFile,readdir,readFile,cp} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {serve} from './serve.js';
 await mkdir('test-results',{recursive:true});
 const profile=await mkdtemp(resolve('test-results/profile-'));
-const server=await serve(resolve('dist'),0);
+const migration=process.argv[2]==='migration';
+if(migration){await mkdir('test-results/reference-original',{recursive:true});for(const name of ['index.html','pages.json'])await cp(`reference/ufc2-0.6/${name}`,`test-results/reference-original/${name}`);for(const name of ['teletext_regular.ttf','teletext_doublesize.ttf'])await cp(`public/fonts/teletext/${name}`,`test-results/reference-original/${name}`);}
+const server=await serve(resolve(migration?'.':'dist'),0);
 const port=server.address().port;
 const executable=process.env.TELEFUN_BROWSER??'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
-const suite=['viewer','studio','unload'].includes(process.argv[2])?process.argv[2]:'browser', artifact=suite==='browser'?'engine':suite;
+const suite=['viewer','studio','unload','migration','stage4'].includes(process.argv[2])?process.argv[2]:'browser', artifact=suite==='browser'?'engine':suite;
 const args=['--headless','--disable-gpu','--disable-extensions','--no-first-run','--disable-background-networking',`--user-data-dir=${profile}`,'--remote-debugging-port=0','--window-size=1400,1100','about:blank'];
 let dom='',stderr='';
 let child,socket;
@@ -26,6 +28,7 @@ try {
  let {targetId}=await send('Target.createTarget',{url:`http://127.0.0.1:${port}/${suite==='unload'?'studio':`tests/${suite}`}/`});
  let {sessionId}=await send('Target.attachToTarget',{targetId,flatten:true});
  await send('Runtime.enable',{},sessionId);
+ if(migration)await send('Page.setBypassCSP',{enabled:true},sessionId);
  if(suite==='unload'){
   await send('Page.enable',{},sessionId);
   const evaluate=async expression=>(await send('Runtime.evaluate',{expression,returnByValue:true},sessionId)).result.value;
@@ -62,7 +65,7 @@ try {
   await send('Browser.close');
  }else{
  const deadline=Date.now()+25000;let result;
- do{const evaluation=await send('Runtime.evaluate',{expression:'document.documentElement.dataset.result',returnByValue:true},sessionId);result=evaluation.result.value;if(result)break;await new Promise(resolve=>setTimeout(resolve,100));}while(Date.now()<deadline);
+ do{const evaluation=await send('Runtime.evaluate',{expression:'document.documentElement.dataset.result',returnByValue:true},sessionId);result=evaluation.result.value;if(result)break;if(suite==='stage4'){const gesture=await send('Runtime.evaluate',{expression:'!!document.querySelector("#native-audio-test")',returnByValue:true},sessionId);if(gesture.result.value){const point=(await send('Runtime.evaluate',{expression:'(()=>{const r=document.querySelector("#native-audio-test").getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()',returnByValue:true},sessionId)).result.value;await send('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',clickCount:1,...point},sessionId);await send('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,...point},sessionId);}}await new Promise(resolve=>setTimeout(resolve,100));}while(Date.now()<deadline);
  dom=(await send('Runtime.evaluate',{expression:'document.documentElement.outerHTML',returnByValue:true},sessionId)).result.value;
  if(downloadPath&&result==='pass'){
   let files=[];const until=Date.now()+5000;do{files=(await readdir(downloadPath)).filter(name=>name.endsWith('.telefun.json'));if(files.length)break;await new Promise(resolve=>setTimeout(resolve,50));}while(Date.now()<until);

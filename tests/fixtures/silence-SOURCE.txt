@@ -1,0 +1,4 @@
+silence.mp3 is a locally generated silent test signal, not sampled third-party audio.
+Generation command:
+ffmpeg -f lavfi -i anullsrc=r=44100:cl=mono -t 0.3 -codec:a libmp3lame silence.mp3
+It is a test fixture only and is not included in the demonstration channel.

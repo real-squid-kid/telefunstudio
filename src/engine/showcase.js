@@ -1,0 +1,11 @@
+import {isNight,activeSubpages} from './broadcast.js';
+export class ShowcasePlayer{
+ constructor(channel,{now=()=>performance.now(),wall=()=>Date.now()}={}){this.now=now;this.wall=wall;this.channel=channel;this.at=now();this.index=0;this.night=isNight(channel,wall());this.rebuild();}
+ rebuild(){const c=this.channel,previous=this.items?.[this.index]?.key,items=[],seen=new Map();for(const item of c.showcase.items){const subs=activeSubpages(c.pages[item.page],this.night);for(const sub of subs.filter(s=>item.subpage==='all'||item.subpage===s.id)){const base=`${item.id??item.page}/${sub.id}`,n=seen.get(base)??0;seen.set(base,n+1);items.push({key:`${base}/${n}`,page:item.page,subpage:sub,seconds:item.seconds});}}
+  if(!items.length){const number=c.channel.indexPage,sub=activeSubpages(c.pages[number],this.night)[0];if(sub)items.push({key:'fallback',page:number,subpage:sub,seconds:c.broadcast.subpageSeconds});}
+  this.items=items;const preserved=items.findIndex(i=>i.key===previous);this.index=preserved>=0?preserved:0;if(preserved<0)this.at=this.now();
+ }
+ selectPage(number){this.tick();const sub=activeSubpages(this.channel.pages[number],this.night)[0];if(!sub)return false;const index=this.items.findIndex(i=>i.page===number);this.manual=null;this.at=this.now();if(index>=0)this.index=index;else this.manual={page:number,subpage:sub,key:`manual/${number}/${sub.id}`,seconds:this.channel.broadcast.subpageSeconds};return true;}
+ tick(){const night=isNight(this.channel,this.wall());if(night!==this.night){this.night=night;this.manual=null;this.rebuild();}const now=this.now();if(this.manual){if(now-this.at<this.manual.seconds*1000)return this.manual;const returning=this.manual.key.startsWith('manual/');this.manual=null;if(returning&&this.selectPage('100')){if(this.manual)this.manual.key='return/100';return this.manual??this.items[this.index];}this.index=0;this.at=now;}if(!this.items.length)return null;const total=this.items.reduce((n,i)=>n+i.seconds*1000,0);if(now-this.at>=total)this.at+=Math.floor((now-this.at)/total)*total;while(now-this.at>=this.items[this.index].seconds*1000){this.at+=this.items[this.index].seconds*1000;this.index=(this.index+1)%this.items.length;}return this.items[this.index];}
+ replace(channel){this.manual=null;this.channel=channel;this.night=isNight(channel,this.wall());this.rebuild();}
+}

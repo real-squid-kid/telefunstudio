@@ -11,7 +11,7 @@ export function serve(root = process.cwd(), port = 8765) {
       if(!file.startsWith(base+sep)) throw Error('path');
       const data=await readFile(file);
       const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json','.css':'text/css','.ttf':'font/ttf'}[extname(file)]??'application/octet-stream';
-      res.writeHead(200,{'Content-Type':mime,'Cache-Control':'no-store','Content-Security-Policy':"default-src 'self'; script-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'"});res.end(data);
+      res.writeHead(200,{'Content-Type':mime,'Cache-Control':'no-store','Content-Security-Policy':"default-src 'self'; script-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' blob:; media-src 'self' blob:; img-src 'self' blob: data:; object-src 'none'; base-uri 'self'"});res.end(data);
     }catch{res.writeHead(404);res.end('Not found');}
   });
   return new Promise(resolve=>server.listen(port,'127.0.0.1',()=>resolve(server)));

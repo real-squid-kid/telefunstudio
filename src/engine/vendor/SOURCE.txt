@@ -1,0 +1,7 @@
+Nayuki QR Code generator, JavaScript port v1.5.0.
+Source revision: 1e24fcf67a0d (2019-07-16).
+Source URL: https://raw.githubusercontent.com/nayuki/QR-Code-generator/1e24fcf67a0d/javascript/qrcodegen.js
+Original SHA-256: 99a61998d4cedf7b1d927ac8ae2f41e0c64a5c89d7de0a76bffd3cb4dda40e89
+Local adaptation: one ES-module export and an adapter comment added; implementation unchanged.
+Adapted SHA-256: 27548f4ed4ff6b54a26f0fe0099b5912cb5bda3ac75ff97e2c2c6db4b0e00c42
+License: MIT, included in NAYUKI-LICENSE.txt and the source header.

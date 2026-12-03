@@ -237,6 +237,10 @@
                 "type": "number",
                 "minimum": 1,
                 "maximum": 600
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1
               }
             },
             "additionalProperties": false
@@ -257,6 +261,10 @@
             }
           },
           "additionalProperties": false
+        },
+        "audioHint": {
+          "type": "boolean",
+          "default": true
         }
       },
       "additionalProperties": false
@@ -277,7 +285,8 @@
               "randomInteger",
               "randomText",
               "constant",
-              "edition"
+              "edition",
+              "subpage"
             ]
           },
           "format": {
@@ -319,6 +328,15 @@
             "minimum": 1
           },
           "after": {
+            "type": "string"
+          },
+          "dayText": {
+            "type": "string"
+          },
+          "nightText": {
+            "type": "string"
+          },
+          "dayLabel": {
             "type": "string"
           }
         },
@@ -409,7 +427,8 @@
         "properties": {
           "id": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$"
           },
           "kind": {
             "enum": [
@@ -436,6 +455,12 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 104857600
+          },
+          "name": {
+            "type": "string"
+          },
+          "missingGlyphs": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -466,6 +491,12 @@
             },
             "subpage": {
               "$ref": "#/$defs/subpage"
+            },
+            "title": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string"
             }
           },
           "additionalProperties": false
@@ -475,6 +506,12 @@
         }
       },
       "additionalProperties": false
+    },
+    "themes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/theme"
+      }
     }
   },
   "$defs": {
@@ -724,6 +761,30 @@
           "minLength": 1,
           "maxLength": 1,
           "default": " "
+        },
+        "nightFg": {
+          "enum": [
+            "k",
+            "r",
+            "g",
+            "y",
+            "b",
+            "m",
+            "c",
+            "w"
+          ]
+        },
+        "nightBg": {
+          "enum": [
+            "k",
+            "r",
+            "g",
+            "y",
+            "b",
+            "m",
+            "c",
+            "w"
+          ]
         }
       },
       "allOf": [
@@ -771,6 +832,149 @@
           }
         }
       ],
+      "additionalProperties": false
+    },
+    "rect": {
+      "type": "object",
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "properties": {
+        "x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "theme": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "tvImage",
+        "remoteImage",
+        "tvWidth",
+        "tvHeight",
+        "remoteWidth",
+        "remoteHeight",
+        "screenRect",
+        "hotspots",
+        "layout"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "brand": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "tvImage": {
+          "type": "string",
+          "minLength": 1
+        },
+        "remoteImage": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tvWidth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30000
+        },
+        "tvHeight": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30000
+        },
+        "remoteWidth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30000
+        },
+        "remoteHeight": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30000
+        },
+        "screenRect": {
+          "$ref": "#/$defs/rect"
+        },
+        "powerIndicator": {
+          "$ref": "#/$defs/rect"
+        },
+        "layout": {
+          "enum": [
+            "side",
+            "below"
+          ]
+        },
+        "offAppearance": {
+          "enum": [
+            "black",
+            "standby"
+          ]
+        },
+        "hotspots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "surface",
+              "action",
+              "rect"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "surface": {
+                "enum": [
+                  "tv",
+                  "remote"
+                ]
+              },
+              "action": {
+                "type": "string",
+                "minLength": 1
+              },
+              "rect": {
+                "$ref": "#/$defs/rect"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
       "additionalProperties": false
     }
   },

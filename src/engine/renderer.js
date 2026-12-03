@@ -28,10 +28,10 @@ export function renderPage(ctx, elements, options = {}) {
   for (const element of [...service, ...elements]) {
     const count = elementWidth(element), h = (element.height ?? 1) * ch;
     const x = element.x * cw, y = element.y * ch - offset;
-    ctx.fillStyle = PALETTE[element.bg];
+    ctx.fillStyle = PALETTE[options.night ? (element.nightBg??element.bg) : element.bg];
     ctx.fillRect(x, y, count * cw, h);
     if ((element.conceal && !reveal) || (element.flash && !flashVisible)) continue;
-    ctx.fillStyle = PALETTE[element.fg];
+    ctx.fillStyle = PALETTE[options.night ? (element.nightFg??element.fg) : element.fg];
     if (element.type === 'mosaic') {
       for (let bit = 0; bit < 6; bit++) if (element.mask & (1 << bit)) {
         const gap = element.separated ? Math.max(1, Math.round(Math.min(cw / 20, ch / 30))) : 0;

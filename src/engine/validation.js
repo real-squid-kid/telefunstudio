@@ -1,4 +1,5 @@
 import { validateElements } from './geometry.js';
+import {validateTheme} from './themes.js';
 
 // Validates the subset of draft 2020-12 used by channel.schema.json.
 export function validateSchema(value, schema) {
@@ -70,9 +71,12 @@ export function validateChannel(channel, schema) {
     ids.add(asset.id); paths.add(asset.path);
     if (/^(?:[a-z][a-z0-9+.-]*:|[\\/])/i.test(asset.path) || /[\\?#\x00-\x1f]/.test(asset.path) || asset.path.split('/').some(s => !s || s === '.' || s === '..' || /%/u.test(s))) errors.push(`Недопустимый путь ресурса: ${asset.path}`);
   }
-  const builtins = {font: ['default', 'teletext', 'roboto-mono'], theme: ['default']};
+  const builtins = {font: ['default', 'teletext', 'roboto-mono'], theme: ['default','dark',...(channel.themes??[]).map(t=>t.id)]};
   for (const [kind, id] of [['font', channel.appearance.fontId], ['theme', channel.appearance.themeId]]) if (!builtins[kind].includes(id) && !assets.some(a => a.id === id && a.kind === kind)) errors.push(`Неизвестный ресурс ${kind}: ${id}`);
   for (const id of channel.audio.tracks) if (!assets.some(a => a.id === id && a.kind === 'audio')) errors.push(`Неизвестный аудиоресурс: ${id}`);
+  const themeIds=new Set();for(const theme of channel.themes??[]){if(themeIds.has(theme.id)||['default','dark'].includes(theme.id))errors.push(`Повтор ID темы: ${theme.id}`);themeIds.add(theme.id);const result=validateTheme(theme,assets);errors.push(...result.errors.map(e=>`${theme.name}: ${e}`));warnings.push(...result.warnings.map(e=>`${theme.name}: ${e}`));}
+  const types={image:['image/png','image/jpeg','image/webp'],audio:['audio/mpeg'],font:['font/ttf','font/woff2'],qr:['image/png'],theme:['application/json']};for(const asset of assets)if(!types[asset.kind].includes(asset.mime))errors.push(`Неподдерживаемый тип ресурса: ${asset.id}`);
+  const selectedFont=assets.find(a=>a.id===channel.appearance.fontId);if(selectedFont?.missingGlyphs)warnings.push(`Шрифт не содержит символы: ${selectedFont.missingGlyphs}`);
   if (assets.reduce((n,a) => n + (a.bytes ?? 0), 0) > 104857600) warnings.push('Суммарный размер ресурсов превышает 100 МБ');
   for (const [number, page] of Object.entries(pages)) {
     if (page.nightMode !== 'nightOnly' && !page.subpages.length) errors.push(`${number}: нет дневных подстраниц`);

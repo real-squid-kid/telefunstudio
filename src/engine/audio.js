@@ -1,0 +1,14 @@
+export function parseM3u(text){const entries=[],warnings=[];for(const raw of text.replace(/^\uFEFF/,'').split(/\r?\n/)){const line=raw.trim();if(!line||line.startsWith('#'))continue;if(/^[a-z][a-z0-9+.-]*:\/\//i.test(line)){warnings.push(`Внешний трек пропущен: ${line}`);continue;}const path=line.replace(/\\/g,'/');entries.push({path,basename:path.split('/').pop()});}return {entries,warnings};}
+export class AudioPlayer{
+ constructor({createAudio=()=>new Audio(),random=Math.random,resolve,onStatus=()=>{}}){this.audio=createAudio();this.random=random;this.resolve=resolve;this.onStatus=onStatus;this.config=null;this.allowed=false;this.active=false;this.playing=false;this.pending=false;this.bag=[];this.failed=new Set();this.index=-1;this.audio.addEventListener('ended',()=>{this.playing=false;this.next();});this.audio.addEventListener('error',()=>{this.failed.add(this.track);this.playing=false;this.next();});}
+ configure(config){if(JSON.stringify(config)===JSON.stringify(this.config))return;const volumeOnly=this.config&&JSON.stringify({...this.config,volume:config.volume})===JSON.stringify(config);this.config=structuredClone(config);this.audio.volume=config.volume;if(volumeOnly)return;this.stop();this.bag=[];this.failed.clear();this.index=-1;this.track=null;this.update();}
+ setActive(active){this.active=active;if(!active)this.stop();else this.update();}
+ gesture(){this.allowed=true;this.update();}
+ stop(){this.audio.pause();this.playing=false;}
+ next(){if(!this.active||!this.config?.enabled)return;const tracks=this.config.tracks.filter(t=>!this.failed.has(t));if(!tracks.length){this.stop();this.onStatus(this.config.tracks.length?'Треки недоступны':'');return;}
+  if(this.config.mode==='shuffle'){if(!this.bag.length){this.bag=[...tracks];for(let i=this.bag.length-1;i>0;i--){const j=Math.floor(this.random()*(i+1));[this.bag[i],this.bag[j]]=[this.bag[j],this.bag[i]];}}this.track=this.bag.shift();if(this.failed.has(this.track))return this.next();}else{const ordered=this.config.tracks;for(let i=1;i<=ordered.length;i++){const index=(this.index+i)%ordered.length;if(!this.failed.has(ordered[index])){this.index=index;this.track=ordered[index];break;}}}
+  try{this.audio.src=this.resolve(this.track);this.update();}catch{this.failed.add(this.track);this.next();}
+ }
+ async update(){if(!this.config?.enabled||!this.active||!this.allowed||this.playing||this.pending)return;if(this.failed.has(this.track)){this.track=null;this.next();return;}if(!this.track){this.next();return;}this.pending=true;try{await this.audio.play();if(!this.active)this.stop();else{this.playing=true;this.onStatus('');}}catch(error){if(error.name==='NotAllowedError'){this.allowed=false;this.onStatus('Нажмите для включения звука');}else{this.failed.add(this.track);this.track=null;}}finally{this.pending=false;if(this.allowed&&!this.track)this.next();}}
+ dispose(){this.active=false;this.stop();this.audio.removeAttribute?.('src');this.audio.load?.();}
+}

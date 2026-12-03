@@ -3,6 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --test --test-isolation=none tests/*.test.js", "build": "node tools/build.js", "dev": "node tools/serve.js", "test:browser": "npm run build && node tools/browser-test.js && node tools/browser-test.js viewer && node tools/browser-test.js studio && node tools/browser-test.js unload" },
-  "engines": { "node": ">=22.8" }
+  "scripts": {
+    "test": "node --test --test-isolation=none tests/*.test.js",
+    "build": "node tools/build.js",
+    "dev": "node tools/serve.js",
+    "test:browser": "npm run build && node tools/browser-test.js && node tools/browser-test.js viewer && node tools/browser-test.js studio && node tools/browser-test.js unload && node tools/browser-test.js stage4",
+    "test:migration": "node tools/browser-test.js migration"
+  },
+  "engines": {
+    "node": ">=22.8"
+  }
 }

@@ -1,0 +1,13 @@
+import {readFile,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {migrateLegacy} from '../src/migration/legacy.js';
+const [source,target,title,dayFooter]=process.argv.slice(2);
+if(!source||!target)throw Error('Usage: node tools/migrate-legacy.js source.json target.json [title] [day-footer]');
+const bytes=await readFile(source),schema=JSON.parse(await readFile('src/engine/channel.schema.json','utf8'));
+const result=migrateLegacy(JSON.parse(bytes.toString('utf8').replace(/^\uFEFF/,'')),schema,{title,dayFooter});
+result.report.source=source;result.report.sourceSha256=createHash('sha256').update(bytes).digest('hex');
+result.project.migration={from:'legacy-0.6',sourceSha256:result.report.sourceSha256};
+await writeFile(target,JSON.stringify(result.project,null,2)+'\n');
+await writeFile(target.replace(/\.json$/i,'.migration.json'),JSON.stringify(result.report,null,2)+'\n');
+if(createHash('sha256').update(await readFile(source)).digest('hex')!==result.report.sourceSha256)throw Error('Исходник изменился');
+console.log(JSON.stringify(result.report,null,2));

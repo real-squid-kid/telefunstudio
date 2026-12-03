@@ -3,6 +3,9 @@ import {renderPage} from '../engine/renderer.js';
 import {composeHeader,resolveFastext,flashPhase} from '../engine/composition.js';
 import {ChannelLoader} from '../engine/channel-loader.js';
 import {VariableValues} from '../engine/variables.js';
+import {AssetUrls,loadChannelFont,channelFontOptions} from '../engine/assets.js';
+import {AudioPlayer} from '../engine/audio.js';
+import {applyDistortion} from '../engine/themes.js';
 
 const keys={ArrowUp:'next',ArrowDown:'prev',ArrowLeft:'subPrev',ArrowRight:'subNext',Home:'index',h:'hold',r:'reveal',s:'size',t:'text',v:'tv',p:'power',F1:'red',F2:'green',F3:'yellow',F4:'blue'};
 const labels={power:'Питание (P)',tv:'TV (V)',text:'TEXT (T)',index:'INDEX (Home)',hold:'HOLD (H)',reveal:'REVEAL (R)',size:'SIZE (S)',subPrev:'SUB− (←)',subNext:'SUB+ (→)',prev:'Страница − (↓)',next:'Страница + (↑)',red:'Красная (F1)',green:'Зелёная (F2)',yellow:'Жёлтая (F3)',blue:'Синяя (F4)'};
@@ -18,9 +21,30 @@ export function mountViewer(root,channel,options={}){
   for(const a of colours){const b=button(a,'');root.querySelector('.colours').append(b);}
   for(const [a,label]of [['index','INDEX'],['hold','HOLD'],['reveal','REVEAL'],['size','SIZE'],['subPrev','SUB−'],['subNext','SUB+']])root.querySelector('.secondary').append(button(a,label));
   const canvas=root.querySelector('canvas'),ctx=canvas.getContext('2d');
+  const standardTV=[...root.querySelector('.television').childNodes],standardRemote=[...root.querySelector('.remote').childNodes],standardScreen=root.querySelector('.screen-bezel');
+  const urls=new AssetUrls(options.resources??[],options.baseURL??globalThis.location.href);
+  const audio=new AudioPlayer({random:options.random,resolve:id=>urls.get(channel,id),onStatus:message=>root.querySelector('.status').textContent=message});
+  audio.allowed=true;
+  let themeSignature='';
+  function applyTheme(){
+    const theme=channel.themes?.find(t=>t.id===channel.appearance.themeId),signature=JSON.stringify([theme??channel.appearance.themeId,channel.assets.filter(a=>a.kind==='image').map(a=>a.sha256)]);root.dataset.theme=channel.appearance.themeId;
+    if(signature!==themeSignature&&!theme&&root.classList.contains('custom-theme')){root.querySelector('.television').replaceChildren(...standardTV);root.querySelector('.remote').replaceChildren(...standardRemote);standardScreen.append(canvas);root.classList.remove('custom-theme');root.querySelector('.viewer-layout').classList.remove('below');}
+    if(signature!==themeSignature&&theme){
+      const tv=root.querySelector('.television'),remote=root.querySelector('.remote');tv.replaceChildren();remote.replaceChildren();root.classList.add('custom-theme');root.querySelector('.viewer-layout').classList.toggle('below',theme.layout==='below');
+      for(const [surface,element,id]of [['tv',tv,theme.tvImage],['remote',remote,theme.remoteImage]]){const image=document.createElement('img');image.src=urls.get(channel,id);image.alt=surface==='tv'?[theme.brand,theme.model].filter(Boolean).join(' '):'Пульт';element.append(image);}
+      const screen=document.createElement('div');screen.className='screen-bezel';screen.append(canvas);tv.append(screen);
+      const place=(element,rect)=>{for(const [key,value]of Object.entries({left:rect.x,top:rect.y,width:rect.width,height:rect.height}))element.style[key]=`${value*100}%`;};place(screen,theme.screenRect);
+      const indicator=document.createElement('span');indicator.className='indicator';place(indicator,theme.powerIndicator??{x:0.94,y:0.9,width:0.012,height:0.016});tv.append(indicator);
+      for(const h of theme.hotspots){const b=button(h.action,'');b.className='hotspot';place(b,h.rect);(h.surface==='tv'?tv:remote).append(b);}
+    }
+    themeSignature=signature;applyDistortion(root.querySelector('.screen-bezel'),channel.appearance.distortion);
+    audio.configure({...channel.audio,assetRevision:channel.assets.filter(a=>a.kind==='audio').map(a=>a.sha256).join(',')});
+  }
+  applyTheme();
   const buffer=document.createElement('canvas');buffer.width=800;buffer.height=600;const drawing=buffer.getContext('2d');
   let sequence=[],sequenceAt=0,disposed=false,raf=0;
   function act(action){
+    audio.allowed=true;
     const now=receiver.now();
     if(channel.specialModes?.diagnostics){
       if(action==='tv'){sequence=['tv'];sequenceAt=now;}
@@ -62,8 +86,8 @@ export function mountViewer(root,channel,options={}){
       if(receiver.special==='diagnostics')elements=diagnostics();
       if(receiver.special==='end')elements=channel.specialModes.endOfBroadcast.subpage.elements;
       const fastext=receiver.special==='diagnostics'?['СЕАНС','СЕТКА','ЦВЕТА',channel.specialModes?.diagnosticSubpage?'ТЕСТ':'ЯРКОСТЬ'].map(label=>({label})):resolveFastext(current,receiver.page,receiver.frame);
-      const fontOptions=channel.appearance.fontId==='roboto-mono'?{font:'"teleFun Roboto Mono", monospace',doubleFont:null,fontScale:0.75}:{};
-      renderPage(drawing,elements,{...fontOptions,size:receiver.size,header,fastext,reveal:receiver.reveal,flashVisible:flashPhase(receiver.now(),globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches),variables:values.evaluate(channel.variables,{wall:receiver.wall(),timeZone:current.timeZone,night:receiver.night,subpageKey:`${receiver.number}/${receiver.subId}/${receiver.subAt}`})});
+      const fontOptions=channelFontOptions(channel);
+      renderPage(drawing,elements,{...fontOptions,size:receiver.size,night:receiver.night,header,fastext,reveal:receiver.reveal,flashVisible:flashPhase(receiver.now(),globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches),variables:values.evaluate(channel.variables,{wall:receiver.wall(),timeZone:current.timeZone,night:receiver.night,subpageKey:`${receiver.number}/${receiver.subId}/${receiver.subAt}`,subpageNumber:receiver.special?1:Math.max(1,receiver.available(receiver.number).findIndex(s=>s.id===receiver.subId)+1),subpageCount:receiver.special?1:(receiver.available(receiver.number).length||1)})});
       if(receiver.special==='diagnostics' && receiver.specialIndex===3 && !channel.specialModes?.diagnosticSubpage)for(let i=0;i<8;i++){const value=Math.round(i*255/7),zoom=receiver.size===0?1:25/13,offset=receiver.size===2?288:0;drawing.fillStyle=`rgb(${value},${value},${value})`;drawing.fillRect(i*100,(72-offset)*zoom,100,192*zoom);}
       ctx.imageSmoothingEnabled=false;
       ctx.drawImage(buffer,0,0);
@@ -71,17 +95,18 @@ export function mountViewer(root,channel,options={}){
     root.querySelector('.indicator').classList.toggle('off',receiver.mode==='off');root.querySelector('.indicator').setAttribute('aria-label',receiver.mode==='off'?'Ожидание':'Включён');
     for(const a of ['hold','reveal','size'])root.querySelector(`[data-action=${a}]`).setAttribute('aria-pressed',String(a==='size'?receiver.size!==0:receiver[a]));
     root.dataset.mode=receiver.mode;root.dataset.page=receiver.number;root.dataset.pending=receiver.pending??'';
+    audio.setActive(receiver.mode==='text');
   }
   function loop(){if(disposed)return;draw();raf=requestAnimationFrame(loop);}
   if(options.animate!==false)loop();else draw();
-  return {receiver,draw,action:act,replace(next){channel=next;receiver.replaceChannel(next);draw();},destroy(){disposed=true;cancelAnimationFrame(raf);root.removeEventListener('click',click);root.removeEventListener('keydown',keyboard);}};
+  return {receiver,audio,draw,action:act,replace(next,{resources}={}){if(resources)urls.update(resources);channel=next;receiver.replaceChannel(next);applyTheme();draw();},destroy(){disposed=true;cancelAnimationFrame(raf);audio.dispose();urls.dispose();root.removeEventListener('click',click);root.removeEventListener('keydown',keyboard);}};
 }
 
 async function boot(root){
   root.textContent='Загрузка канала…';
   try{
     const schema=await (await fetch('./engine/channel.schema.json')).json();let viewer;
-    const loader=new ChannelLoader({url:new URL('./channel.json',location.href).href,schema,onChannel:channel=>{if(viewer)viewer.replace(channel);else viewer=mountViewer(root,channel);},onSuccess:()=>{root.querySelector('.status').textContent='';},onError:message=>{const status=root.querySelector('.status');if(status)status.textContent=message;else root.textContent=message;}});
+    const loader=new ChannelLoader({url:new URL('./channel.json',location.href).href,schema,onChannel:async channel=>{const urls=new AssetUrls();try{await loadChannelFont(channel,urls);}finally{urls.dispose();}if(viewer)viewer.replace(channel);else viewer=mountViewer(root,channel);},onSuccess:()=>{root.querySelector('.status').textContent='';},onError:message=>{const status=root.querySelector('.status');if(status)status.textContent=message;else root.textContent=message;}});
     await Promise.all(['24px "teleFun Teletext"','48px "teleFun Teletext Double"','18px "teleFun Roboto Mono"'].map(font=>document.fonts.load(font)));await loader.poll(performance.now(),true);
     const timer=setInterval(()=>loader.poll(performance.now()),1000);window.addEventListener('pagehide',()=>clearInterval(timer),{once:true});
   }catch{root.textContent='Не удалось загрузить канал';}

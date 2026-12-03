@@ -25,6 +25,7 @@ export function validateElements(elements) {
     const height = element.height ?? 1;
     if (!Number.isInteger(element.x) || !Number.isInteger(element.y) || !Number.isInteger(width) || width < 1 || ![1, 2].includes(height) || element.x < 0 || element.x + width > COLUMNS || element.y < 1 || element.y + height - 1 > 23) { fail('элемент выходит за границы рабочей области'); return; }
     if (!Object.hasOwn(PALETTE, element.fg) || !Object.hasOwn(PALETTE, element.bg)) { fail('неизвестный цвет'); return; }
+    if (['nightFg','nightBg'].some(key=>key in element&&!Object.hasOwn(PALETTE,element[key]))) { fail('неизвестный цвет ночной редакции'); return; }
     for (let y = element.y; y < element.y + height; y++) for (let x = element.x; x < element.x + width; x++) {
       const key = `${x},${y}`;
       if (occupied.has(key)) fail(`пересечение в ${key}`);

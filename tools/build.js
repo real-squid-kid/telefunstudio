@@ -1,6 +1,6 @@
 import {cp,mkdir} from 'node:fs/promises';
 await mkdir('dist',{recursive:true});
-for(const path of ['src/engine','public/fonts','tests/browser','tests/viewer','tests/studio','tests/fixtures']) await cp(path,`dist/${path}`,{recursive:true});
+for(const path of ['src/engine','public/fonts','tests/browser','tests/viewer','tests/studio','tests/stage4','tests/vendor','tests/fixtures']) await cp(path,`dist/${path}`,{recursive:true});
 await mkdir('dist/viewer/app',{recursive:true});
 await cp('src/engine','dist/viewer/engine',{recursive:true});
 await cp('public/fonts','dist/viewer/assets/fonts',{recursive:true});
@@ -16,5 +16,16 @@ await cp('src/engine','dist/studio/engine',{recursive:true});
 await cp('public/fonts','dist/studio/assets/fonts',{recursive:true});
 await cp('src/studio/index.html','dist/studio/index.html');
 await cp('examples/demo/channel.json','dist/studio/demo.json');
-for(const name of ['main.js','project.js','editing.js','storage.js','dialogs.js','image.js','resources.js','unsaved.js','menus.js','toolbox.js','templates.js','studio.css'])await cp(`src/studio/${name}`,`dist/studio/app/${name}`);
+for(const name of ['main.js','project.js','editing.js','storage.js','dialogs.js','image.js','resources.js','unsaved.js','menus.js','toolbox.js','settings4.js','variables-dialog.js','theme-editor.js','preview.js','templates.js','studio.css'])await cp(`src/studio/${name}`,`dist/studio/app/${name}`);
 console.log('Studio: dist/studio/index.html');
+
+await cp('src/viewer','dist/studio/viewer',{recursive:true});
+await cp('src/showcase','dist/studio/showcase',{recursive:true});
+await mkdir('dist/showcase/app',{recursive:true});
+await cp('src/engine','dist/showcase/engine',{recursive:true});
+await cp('public/fonts','dist/showcase/assets/fonts',{recursive:true});
+await cp('src/showcase/index.html','dist/showcase/index.html');
+for(const name of ['main.js','showcase.css'])await cp(`src/showcase/${name}`,`dist/showcase/app/${name}`);
+await cp('examples/demo/channel.json','dist/showcase/channel.json');
+for(const name of ['THIRD_PARTY_NOTICES.txt','THIRD_PARTY_LICENSES.txt'])await cp(name,`dist/showcase/${name}`);
+console.log('Showcase: dist/showcase/index.html');

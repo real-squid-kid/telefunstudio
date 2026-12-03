@@ -3,7 +3,14 @@ Copyright and license: see public/fonts/roboto-mono/OFL.txt.
 Source revision and SHA-256: public/fonts/roboto-mono/SOURCE.txt.
 The unmodified font is distributed under the SIL Open Font License 1.1.
 
-No third-party JavaScript dependencies are bundled at this stage.
+Nayuki QR Code generator v1.5.0 (MIT)
+Copyright Project Nayuki. License and pinned source information:
+engine/vendor/NAYUKI-LICENSE.txt and engine/vendor/SOURCE.txt in player packages;
+src/engine/vendor/ in the source repository.
+
+jsQR (test-only, Apache License 2.0)
+Pinned source and license: tests/vendor/SOURCE.txt and jsQR-LICENSE.txt.
+Not included in production player packages.
 
 Owner-supplied Teletext fonts (local use)
 Source website specified by the project owner: https://staroetv.su.
